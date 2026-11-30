@@ -1,0 +1,231 @@
+package org.Cry_Legende.sHChatControl;
+
+import io.papermc.paper.event.player.AsyncChatEvent;
+import net.kyori.adventure.sound.Sound;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
+import org.Cry_Legende.sHChatControl.api.MessagePriveEvent;
+import org.bukkit.Bukkit;
+import org.bukkit.command.CommandSender;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerQuitEvent;
+
+import java.time.LocalDateTime;
+import java.util.Iterator;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutorService;
+import java.util.logging.Level;
+
+/**
+ * Messages privés : envoi, réponse (/r dans les deux sens), mode conversation (le chat part en privé vers un joueur),
+ * avertissement AFK, espion du staff et ligne de la console. Tout l'envoi se fait sur un fil à part, dans l'ordre :
+ * la vérification du mute LiteBans est une requête en base.
+ */
+final class Prives implements Listener {
+
+    private static final class Conversation {
+        final UUID cible;
+        final String nom;
+        volatile long derniere;
+
+        Conversation(UUID cible, String nom) {
+            this.cible = cible;
+            this.nom = nom;
+            this.derniere = System.currentTimeMillis();
+        }
+    }
+
+    private final SHChatControl plugin;
+    private final ExecutorService fil;
+    /** À qui répond /r : l'identifiant et le pseudo du dernier correspondant. */
+    record Correspondant(UUID id, String nom) {
+    }
+
+    private final Map<UUID, Correspondant> reponses = new ConcurrentHashMap<>();
+    private final Map<UUID, Conversation> conversations = new ConcurrentHashMap<>();
+
+    Prives(SHChatControl plugin, ExecutorService fil) {
+        this.plugin = plugin;
+        this.fil = fil;
+    }
+
+    /** Le joueur en ligne de ce pseudo exact que « qui » peut voir (un joueur caché compte comme hors ligne), sinon null. */
+    static Player cible(CommandSender qui, String pseudo) {
+        Player p = Bukkit.getPlayerExact(pseudo);
+        if (p == null || !visible(qui, p)) {
+            return null;
+        }
+        return p;
+    }
+
+    static boolean visible(CommandSender qui, Player p) {
+        return p.isOnline() && (!(qui instanceof Player q) || q.canSee(p));
+    }
+
+    Correspondant reponse(UUID joueur) {
+        return reponses.get(joueur);
+    }
+
+    /** /mp sans message : entre en conversation avec la cible, ou en sort si c'était déjà elle. */
+    void basculerConversation(Player joueur, Player cible) {
+        Conversation c = conversations.get(joueur.getUniqueId());
+        if (c != null && c.cible.equals(cible.getUniqueId())) {
+            conversations.remove(joueur.getUniqueId());
+            plugin.textes().envoyer(joueur, "mp.conversation-fin", "joueur", cible.getName());
+            return;
+        }
+        conversations.put(joueur.getUniqueId(), new Conversation(cible.getUniqueId(), cible.getName()));
+        plugin.textes().envoyer(joueur, "mp.conversation-debut", "joueur", cible.getName());
+    }
+
+    /** /mp off : sort de la conversation en cours. Faux s'il n'y en avait pas. */
+    boolean quitterConversation(Player joueur) {
+        Conversation c = conversations.remove(joueur.getUniqueId());
+        if (c == null) {
+            return false;
+        }
+        plugin.textes().envoyer(joueur, "mp.conversation-fin", "joueur", c.nom);
+        return true;
+    }
+
+    /** En conversation, le message du chat part en privé : l'évènement est annulé. Vrai s'il a été pris. */
+    boolean intercepter(AsyncChatEvent e) {
+        Player auteur = e.getPlayer();
+        Conversation c = conversations.get(auteur.getUniqueId());
+        if (c == null) {
+            return false;
+        }
+        e.setCancelled(true);
+        Player cible = Bukkit.getPlayer(c.cible);
+        if (cible == null || !visible(auteur, cible)) {
+            conversations.remove(auteur.getUniqueId(), c);
+            plugin.textes().envoyer(auteur, "mp.conversation-hors-ligne", "joueur", c.nom);
+            return true;
+        }
+        c.derniere = System.currentTimeMillis();
+        envoyer(auteur, cible, PlainTextComponentSerializer.plainText().serialize(e.message()));
+        return true;
+    }
+
+    /** Ferme les conversations sans message depuis « conversation-inactivite-minutes ». */
+    void inactives() {
+        long limite = plugin.reglages().conversationInactiviteMillis;
+        if (limite <= 0) {
+            return;
+        }
+        long maintenant = System.currentTimeMillis();
+        for (Iterator<Map.Entry<UUID, Conversation>> it = conversations.entrySet().iterator(); it.hasNext(); ) {
+            Map.Entry<UUID, Conversation> e = it.next();
+            if (maintenant - e.getValue().derniere > limite) {
+                it.remove();
+                Player p = Bukkit.getPlayer(e.getKey());
+                if (p != null) {
+                    plugin.textes().envoyer(p, "mp.conversation-inactive", "joueur", e.getValue().nom);
+                }
+            }
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void depart(PlayerQuitEvent e) {
+        UUID id = e.getPlayer().getUniqueId();
+        conversations.remove(id);
+        // Sur le fil des messages privés, après ceux en attente : la cible de /r ne revient pas après le départ
+        try {
+            fil.execute(() -> reponses.remove(id));
+        } catch (java.util.concurrent.RejectedExecutionException arret) {
+            reponses.remove(id);
+        }
+        for (Iterator<Map.Entry<UUID, Conversation>> it = conversations.entrySet().iterator(); it.hasNext(); ) {
+            Map.Entry<UUID, Conversation> c = it.next();
+            if (c.getValue().cible.equals(id)) {
+                it.remove();
+                Player p = Bukkit.getPlayer(c.getKey());
+                if (p != null) {
+                    plugin.textes().envoyer(p, "mp.conversation-hors-ligne", "joueur", c.getValue().nom);
+                }
+            }
+        }
+    }
+
+    /** Envoie un message privé, sur le fil des messages privés. */
+    void envoyer(CommandSender emetteur, Player destinataire, String texte) {
+        fil.execute(() -> {
+            try {
+                transmettre(emetteur, destinataire, texte);
+            } catch (Throwable t) {
+                plugin.getLogger().log(Level.WARNING, "Message privé de " + emetteur.getName() + " non envoyé", t);
+            }
+        });
+    }
+
+    private void transmettre(CommandSender emetteur, Player destinataire, String texte) {
+        Reglages r = plugin.reglages();
+        Textes t = plugin.textes();
+        if (emetteur instanceof Player p) {
+            if (!p.isOnline()) {
+                return;
+            }
+            if (r.verifierMuet && plugin.muet().muet(p)) {
+                t.envoyer(p, "mp.muet");
+                return;
+            }
+        }
+        if (!visible(emetteur, destinataire)) {
+            t.envoyer(emetteur, "mp.hors-ligne", "joueur", destinataire.getName());
+            return;
+        }
+        MessagePriveEvent evenement = new MessagePriveEvent(emetteur, destinataire, texte);
+        Bukkit.getPluginManager().callEvent(evenement);
+        if (evenement.isCancelled()) {
+            return;
+        }
+        String message = evenement.getMessage();
+        String nomEmetteur = emetteur instanceof Player p ? p.getName() : t.texte("mp.nom-console");
+        Map<String, String> valeurs = Map.of(
+                "emetteur", nomEmetteur,
+                "destinataire", destinataire.getName(),
+                "heure", r.formatHeure.format(LocalDateTime.now()));
+        Map<String, Component> inserts = Map.of("message", Component.text(message));
+        Component envoye = t.composant("mp.envoye", valeurs, inserts);
+        Component recu = t.composant("mp.recu", valeurs, inserts);
+        if (envoye != null) {
+            emetteur.sendMessage(envoye);
+        }
+        if (recu != null) {
+            destinataire.sendMessage(recu);
+        }
+        if (r.sonMp != null) {
+            destinataire.playSound(r.sonMp, Sound.Emitter.self());
+        }
+        Component espion = t.composant("espion.mp", valeurs, inserts);
+        if (espion != null) {
+            for (Player s : plugin.espion().espions("pm")) {
+                if (s != emetteur && s != destinataire) {
+                    s.sendMessage(espion);
+                }
+            }
+        }
+        if (!r.consoleMp.isEmpty()) {
+            plugin.getLogger().info(Textes.remplacer(r.consoleMp, "emetteur", nomEmetteur, "destinataire", destinataire.getName())
+                    .replace("{message}", message));
+        }
+        if (emetteur instanceof Player p) {
+            if (p.isOnline()) {
+                reponses.put(p.getUniqueId(), new Correspondant(destinataire.getUniqueId(), destinataire.getName()));
+            }
+            if (destinataire.isOnline()) {
+                reponses.put(destinataire.getUniqueId(), new Correspondant(p.getUniqueId(), p.getName()));
+            }
+        }
+        if (!r.afkPlaceholder.isEmpty()
+                && Gabarit.placeholder(plugin, destinataire, r.afkPlaceholder).strip().equalsIgnoreCase(r.afkValeur)) {
+            t.envoyer(emetteur, "mp.afk", "joueur", destinataire.getName());
+        }
+    }
+}

@@ -1,0 +1,174 @@
+package org.Cry_Legende.sHChatControl;
+
+import io.netty.channel.Channel;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.event.HoverEvent;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
+import org.bukkit.entity.Player;
+
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.MethodType;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
+/**
+ * Accès au serveur sous l'API : la connexion d'un joueur et les paquets de chat. Résolu une fois, au premier joueur, par
+ * réflexion (noms du jeu) ; si le serveur change, le retrait des messages ([X]) se coupe et le reste du plugin marche.
+ * <p>
+ * Seuls les paquets de chat du système (et le chat « déguisé ») sont gardés et renvoyés : un paquet de chat signé par un
+ * joueur porte un numéro d'ordre par connexion, et le renvoyer ferait déconnecter le client.
+ */
+final class Reseau {
+
+    /** Tout ce qui a été résolu, publié d'un bloc. */
+    private record Acces(Method poignee, Field connexionJeu, Field connexion, Field canal, Class<?> systeme, Class<?> deguise,
+                         MethodHandle surcouche, MethodHandle contenuSysteme, MethodHandle contenuDeguise,
+                         MethodHandle versAdventure, MethodHandle versJeu, MethodHandle texteVisible, MethodHandle paquetSysteme) {
+    }
+
+    private static volatile Acces acces;
+    private static volatile boolean echec;
+
+    private Reseau() {
+    }
+
+    /** Résout l'accès à partir d'un joueur en ligne. Un échec est dit une fois et n'est pas retenté. */
+    static synchronized boolean preparer(Player exemple, Logger log) {
+        if (acces != null) {
+            return true;
+        }
+        if (echec) {
+            return false;
+        }
+        try {
+            MethodHandles.Lookup l = MethodHandles.lookup();
+            ClassLoader cl = exemple.getClass().getClassLoader();
+            Class<?> systeme = Class.forName("net.minecraft.network.protocol.game.ClientboundSystemChatPacket", false, cl);
+            Class<?> deguise = Class.forName("net.minecraft.network.protocol.game.ClientboundDisguisedChatPacket", false, cl);
+            Class<?> composant = Class.forName("net.minecraft.network.chat.Component", false, cl);
+            Class<?> paper = Class.forName("io.papermc.paper.adventure.PaperAdventure", false, cl);
+            Method poignee = exemple.getClass().getMethod("getHandle");
+            Object serveurJoueur = poignee.invoke(exemple);
+            Field connexionJeu = champ(serveurJoueur.getClass(), "net.minecraft.server.network.ServerGamePacketListenerImpl");
+            Object jeu = connexionJeu.get(serveurJoueur);
+            Field connexion = champ(jeu.getClass(), "net.minecraft.network.Connection");
+            Field canal = champ(connexion.get(jeu).getClass(), "io.netty.channel.Channel");
+            acces = new Acces(poignee, connexionJeu, connexion, canal, systeme, deguise,
+                    l.unreflect(systeme.getMethod("overlay")).asType(MethodType.methodType(boolean.class, Object.class)),
+                    l.unreflect(systeme.getMethod("content")).asType(MethodType.methodType(Object.class, Object.class)),
+                    l.unreflect(deguise.getMethod("message")).asType(MethodType.methodType(Object.class, Object.class)),
+                    l.unreflect(paper.getMethod("asAdventure", composant)).asType(MethodType.methodType(Component.class, Object.class)),
+                    l.unreflect(paper.getMethod("asVanilla", Component.class)).asType(MethodType.methodType(Object.class, Component.class)),
+                    l.unreflect(composant.getMethod("getString")).asType(MethodType.methodType(String.class, Object.class)),
+                    l.unreflectConstructor(systeme.getConstructor(composant, boolean.class))
+                            .asType(MethodType.methodType(Object.class, Object.class, boolean.class)));
+            return true;
+        } catch (Throwable t) {
+            echec = true;
+            log.log(Level.WARNING, "Connexions des joueurs inaccessibles : le retrait des messages du chat ([X]) est coupé", t);
+            return false;
+        }
+    }
+
+    static boolean pret() {
+        return acces != null;
+    }
+
+    /** La connexion d'un joueur, ou null. */
+    static Channel canal(Player p) {
+        Acces a = acces;
+        if (a == null) {
+            return null;
+        }
+        try {
+            Object jeu = a.connexionJeu.get(a.poignee.invoke(p));
+            return jeu == null ? null : (Channel) a.canal.get(a.connexion.get(jeu));
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return null;
+        }
+    }
+
+    /** Un paquet de ligne de chat à garder : chat du système (pas la barre d'action) ou chat déguisé. */
+    static boolean chat(Object paquet) {
+        Acces a = acces;
+        if (a == null) {
+            return false;
+        }
+        Class<?> c = paquet.getClass();
+        if (c == a.systeme) {
+            try {
+                return !(boolean) a.surcouche.invokeExact(paquet);
+            } catch (Throwable t) {
+                return false;
+            }
+        }
+        return c == a.deguise;
+    }
+
+    /** Vrai si le paquet porte la marque invisible de ce message. */
+    static boolean porte(Object paquet, String marque) {
+        Acces a = acces;
+        if (a == null) {
+            return false;
+        }
+        try {
+            Object contenu;
+            Class<?> c = paquet.getClass();
+            if (c == a.systeme) {
+                contenu = a.contenuSysteme.invokeExact(paquet);
+            } else if (c == a.deguise) {
+                contenu = a.contenuDeguise.invokeExact(paquet);
+            } else {
+                return false;
+            }
+            // Le texte visible d'une ligne de chat de ce plugin porte le caractère invisible de la marque : les autres
+            // messages sont écartés sans convertir leur contenu
+            return contenu != null && ((String) a.texteVisible.invokeExact(contenu)).indexOf(Ligne.INVISIBLE) >= 0
+                    && cherche((Component) a.versAdventure.invokeExact(contenu), marque);
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    /** Une ligne de chat toute faite, prête à écrire sur la connexion. */
+    static Object paquet(Component texte) {
+        Acces a = acces;
+        if (a == null) {
+            throw new IllegalStateException("accès au réseau non résolu");
+        }
+        try {
+            return a.paquetSysteme.invokeExact(a.versJeu.invokeExact(texte), false);
+        } catch (Throwable t) {
+            throw new IllegalStateException(t);
+        }
+    }
+
+    private static boolean cherche(Component c, String marque) {
+        HoverEvent<?> survol = c.hoverEvent();
+        if (survol != null && survol.action() == HoverEvent.Action.SHOW_TEXT && survol.value() instanceof Component t
+                && marque.equals(PlainTextComponentSerializer.plainText().serialize(t))) {
+            return true;
+        }
+        for (Component enfant : c.children()) {
+            if (cherche(enfant, marque)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static Field champ(Class<?> depuis, String type) throws NoSuchFieldException {
+        for (Class<?> c = depuis; c != null; c = c.getSuperclass()) {
+            for (Field f : c.getDeclaredFields()) {
+                if (f.getType().getName().equals(type)) {
+                    f.setAccessible(true);
+                    return f;
+                }
+            }
+        }
+        throw new NoSuchFieldException(type + " dans " + depuis.getName());
+    }
+}

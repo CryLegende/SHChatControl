@@ -1,0 +1,83 @@
+name: SHChatControl
+version: '${project.version}'
+main: org.Cry_Legende.sHChatControl.SHChatControl
+api-version: '1.21'
+author: Cry_Legende
+description: "Le chat du serveur : ligne de chat, messages privés, mentions, espion du staff, arrivées et règles de commandes."
+# PlaceholderAPI : valeurs de la ligne de chat et de son survol. LiteBans : messages privés refusés aux joueurs muets.
+softdepend:
+  - PlaceholderAPI
+  - LiteBans
+# Chargé avant Essentials pour que /msg, /r, /tell… soient ceux de ce plugin.
+loadbefore:
+  - Essentials
+
+commands:
+  mp:
+    description: Envoyer un message privé, ou parler en privé à un joueur dans le chat.
+    usage: /<command> <joueur> [message]
+    aliases:
+      - msg
+      - m
+      - mess
+      - messg
+      - message
+      - tell
+      - t
+      - pm
+      - w
+      - whisper
+  r:
+    description: Répondre au dernier message privé.
+    usage: /<command> <message>
+    aliases:
+      - reply
+      - rep
+      - repondre
+  spy:
+    description: Activer ou couper l'espion du staff.
+    usage: /<command>
+  shchatcontrol:
+    description: Administration de SHChatControl.
+    usage: /<command> <reload|remove>
+
+permissions:
+  shchatcontrol.mp:
+    description: Envoyer des messages privés (/mp), y répondre (/r) et parler en privé dans le chat.
+    default: true
+  shchatcontrol.staff:
+    description: Ses messages portent la marque du staff dans le chat, son arrivée est annoncée « (Staff) ».
+    default: op
+  shchatcontrol.vip:
+    description: Ses messages s'écrivent en blanc dans le chat (grades VIP).
+    default: op
+  shchatcontrol.sansgrade:
+    description: Voit les messages des joueurs sans grade dans leur couleur à part.
+    default: op
+  shchatcontrol.spy:
+    description: /spy pour couper ou rallumer l'espion.
+    default: op
+  shchatcontrol.spy.pm:
+    description: Espionne les messages privés.
+    default: op
+  shchatcontrol.spy.sign:
+    description: Espionne les pancartes posées.
+    default: op
+  shchatcontrol.spy.anvil:
+    description: Espionne les objets renommés à l'enclume.
+    default: op
+  shchatcontrol.spy.book:
+    description: Espionne les livres signés et peut les lire.
+    default: op
+  shchatcontrol.admin:
+    description: Toutes les sous-commandes de /shchatcontrol.
+    default: op
+    children:
+      shchatcontrol.admin.reload: true
+      shchatcontrol.admin.remove: true
+  shchatcontrol.admin.reload:
+    description: Recharger les fichiers du plugin.
+    default: op
+  shchatcontrol.admin.remove:
+    description: Voit le bouton [X] des messages du chat et retire un message du chat de tous.
+    default: op

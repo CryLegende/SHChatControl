@@ -1,0 +1,121 @@
+# ======================================================================== #
+# SHChatControl
+#
+# Le chat du serveur : la ligne de chat (chat.yml), les messages privés, les mentions, l'espion du staff, les
+# arrivées et les morts, et les règles de commandes (regles.yml). Les textes sont dans messages.yml.
+#
+# Fichiers :
+#   config.yml     Ce fichier : réglages.
+#   chat.yml       La ligne de chat, partie par partie, et les fiches de survol des joueurs.
+#   regles.yml     Les commandes refusées, par monde et par permission, avec leur message.
+#   messages.yml   Tous les textes : messages privés, espion, arrivées, morts, erreurs.
+#
+# Commandes :
+#   /mp <joueur> <message>     Envoie un message privé (alias : /msg, /m, /mess, /messg, /message, /tell, /t,
+#                              /pm, /w, /whisper).
+#   /mp <joueur>               Parle en privé à ce joueur : tout ce qui est écrit dans le chat lui est envoyé, jusqu'à
+#                              « /mp <joueur> » à nouveau, « /mp off », son départ ou un silence (voir plus bas).
+#   /r <message>               Répond au dernier joueur qui vous a écrit ou à qui vous avez écrit (alias : /reply,
+#                              /rep, /repondre).
+#   /spy                       Coupe ou rallume l'espion (gardé d'une connexion à l'autre).
+#   /shchatcontrol reload      Recharge les quatre fichiers.
+#   /shchatcontrol remove <id> Retire un message du chat de tous ceux qui l'ont reçu (le bouton [X] du chat).
+#
+# Permissions :
+#   shchatcontrol.mp           /mp, /r et la conversation privée (par défaut : tous).
+#   shchatcontrol.staff        Marque du staff dans le chat (catégorie « staff » ci-dessous) et arrivée « (Staff) ».
+#   shchatcontrol.vip          Catégorie « vip » ci-dessous.
+#   shchatcontrol.sansgrade    Voit les joueurs sans grade à part (partie de chat.yml qui la demande).
+#   shchatcontrol.spy          /spy.
+#   shchatcontrol.spy.pm, .sign, .anvil, .book   Espionne les messages privés, les pancartes posées, les objets
+#                              renommés à l'enclume, les livres signés (et peut les lire en cliquant).
+#   shchatcontrol.admin        Toutes les sous-commandes de /shchatcontrol.
+#   shchatcontrol.admin.reload, shchatcontrol.admin.remove   Une par sous-commande ; remove montre aussi le bouton
+#                              [X] (partie de chat.yml qui la demande).
+#   Toutes sont à op par défaut, sauf shchatcontrol.mp.
+#
+# Ce que le plugin fait aussi :
+#   - les messages du jeu d'arrivée, de départ, d'expulsion et de mort sont coupés ;
+#   - un joueur caché (vanish) n'a pas d'annonce d'arrivée, ne peut pas être mentionné, et un message privé vers lui
+#     répond qu'il n'est pas en ligne ;
+#   - les autres plugins reçoivent quatre évènements (paquet org.Cry_Legende.sHChatControl.api) : ChatAvantEnvoiEvent
+#     (destinataires modifiables), ChatApresEnvoiEvent (texte brut), MessagePriveEvent et MentionEvent (annulables).
+#
+# Un reload valide les quatre fichiers avant de les appliquer : si l'un est invalide, rien ne change et le message
+# donne le fichier et l'erreur. Les noms et alias des commandes demandent un redémarrage.
+# ======================================================================== #
+
+# Catégories d'auteur, de la première à la dernière : un joueur prend la première dont il a la permission, sinon
+# « joueur ». chat.yml montre ses parties par catégorie (auteurs:).
+categories:
+  staff: shchatcontrol.staff
+  vip: shchatcontrol.vip
+
+chat:
+  # Secondes pendant lesquelles la ligne d'un joueur (grade, titre, couleurs, fiche de survol) est gardée sans relire
+  # ses placeholders. Un changement de grade se voit au plus tard après ce délai.
+  cache-secondes: 30
+  # true : le chat n'arrive pas aux joueurs dont l'option « Chat » du jeu est sur « Commandes seulement ». L'auteur
+  # voit toujours son propre message.
+  respecter-option-chat: true
+  # Ligne de la console pour chaque message : {joueur} et {message}. Vide : rien.
+  console: "{joueur}: {message}"
+
+mentions:
+  # Un mot du message qui est le pseudo entier d'un joueur en ligne le mentionne : ce joueur voit son pseudo dans ce
+  # style et entend le son. Les autres lisent le message normal.
+  actif: true
+  style: "&e&l"
+  son:
+    # Nom d'un son du jeu. Vide ou none : aucun son.
+    nom: block.note_block.pling
+    volume: 0.6
+    hauteur: 1.5
+
+messages-prives:
+  # Son joué à celui qui reçoit un message privé. Vide ou none : aucun son.
+  son:
+    nom: block.note_block.pling
+    volume: 0.6
+    hauteur: 1.5
+  # Une conversation privée (/mp <joueur> sans message) se ferme après ce nombre de minutes sans message. 0 : jamais.
+  conversation-inactivite-minutes: 5
+  # Celui qui écrit est prévenu quand ce placeholder du destinataire vaut afk-valeur. Vide : jamais.
+  afk-placeholder: "%essentials_afk%"
+  afk-valeur: "yes"
+  # Ligne de la console pour chaque message privé : {emetteur}, {destinataire} et {message}. Vide : rien.
+  console: "[pm] {emetteur} -> {destinataire}: {message}"
+  # true : un joueur rendu muet par LiteBans ne peut écrire en privé par aucune commande ni aucun alias.
+  verifier-muet: true
+
+retrait:
+  # Nombre de derniers messages du chat que le bouton [X] peut encore retirer.
+  memoire-messages: 300
+  # Lignes de chat gardées par joueur pour lui renvoyer son chat sans le message retiré (le jeu en garde 100).
+  historique-par-joueur: 100
+  # Joueurs traités toutes les 50 ms quand un message est retiré.
+  joueurs-par-tick: 10
+  # Lignes vides envoyées avant de renvoyer le chat, pour pousser l'ancien hors de l'écran.
+  lignes-vides: 100
+
+espion:
+  # Livres signés récents qu'un espion peut encore ouvrir en cliquant.
+  livres-en-memoire: 50
+
+arrivees:
+  # Annonce de l'arrivée d'un joueur (textes arrivee.joueur et arrivee.staff de messages.yml).
+  actif: true
+  # Ticks d'attente avant l'annonce : le joueur voit la sienne et un vanish est déjà posé.
+  delai-ticks: 1
+  # Permission qui donne le texte arrivee.staff.
+  permission-staff: shchatcontrol.staff
+
+morts:
+  # Un joueur tué par un autre est annoncé dans la barre d'action de tous (texte mort.tue-par-joueur).
+  tue-par-joueur-barre-action: true
+
+formats:
+  # Date de {arrivee} dans chat.yml.
+  date: "dd/MM/yyyy"
+  # Heure de {heure} dans les messages privés.
+  heure: "dd/MM/yyyy 'à' HH:mm"

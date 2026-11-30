@@ -1,0 +1,25 @@
+# ======================================================================== #
+# Règles de commandes
+#
+# Chaque règle refuse des commandes, avec son message. Les règles sont lues dans l'ordre et la première qui
+# correspond s'applique seule. Une commande tapée « /plugin:commande » compte comme « /commande », et un bouton de menu
+# qui fait taper une commande au joueur passe par ici aussi. La console n'est jamais concernée.
+#
+#   commandes:        les commandes, sans le « / », chacune avec tous ses alias. Une entrée de plusieurs mots
+#                     (« is go ») ne vise que la commande suivie de ces arguments.
+#   mondes:           les mondes où la règle s'applique. Absent : partout.
+#   sauf-permission:  qui a cette permission passe.
+#   message:          lignes envoyées au joueur (codes &, [/commande] cliquable). Une ligne vide saute une ligne.
+# ======================================================================== #
+
+regles:
+  exemple-monde-evenement:
+    commandes:
+      - spawn
+      - home
+      - homes
+    mondes:
+      - evenement
+    sauf-permission: shchatcontrol.admin
+    message:
+      - "&7&l« &c&lSH &8&l» &7Cette commande est coupée pendant l'évènement."

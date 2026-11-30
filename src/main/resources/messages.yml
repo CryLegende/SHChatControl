@@ -1,0 +1,103 @@
+# ======================================================================== #
+# Textes de SHChatControl
+#
+# Codes & et §, &#rrggbb, <#rrggbb>. Un texte vide n'est pas envoyé. Un message s'écrit sur une ligne, ou en section :
+#   texte:     la ligne du chat ;
+#   survol:    lignes montrées au survol ;
+#   suggerer:  commande écrite dans la barre de chat au clic ;
+#   executer:  commande lancée au clic.
+# Dans un texte, [/commande] devient la commande cliquable. Les {valeurs} propres à chaque message sont indiquées.
+# Le texte écrit par un joueur ({message}, {nom}, {titre}, {lignes}) est placé tel quel, sans lire ses codes.
+# ======================================================================== #
+
+# Survol d'une [/commande] cliquable. {commande}
+survol-commande: "&7Cliquez pour lancer &e{commande}"
+refus: "&7Commande inconnue, essayez autre chose."
+joueur-seulement: "&7&l« &c&lSH &8&l» &7Commande réservée aux joueurs en jeu."
+
+# Unités de {duree:…} dans chat.yml.
+unites:
+  jours: "j"
+  heures: "h"
+  minutes: "min"
+
+mp:
+  usage: "&7&l« &e&lSH &8&l» &7Tapez &e/mp <joueur> <message> &7pour écrire en privé, ou &e/mp <joueur> &7pour lui parler en privé dans le chat."
+  usage-reponse: "&7&l« &e&lSH &8&l» &7Tapez &e/r <message> &7pour répondre à votre dernier message privé."
+  # {joueur}
+  hors-ligne:
+    texte: "&7&l« &c&lSH &8&l» &c{joueur} &7n'est pas en ligne. Cliquez ici pour lui laisser un &e/mail&7, il le lira à sa prochaine connexion."
+    survol:
+      - "&7Écrire un mail à &e{joueur}"
+    suggerer: "/mail {joueur} "
+  soi-meme: "&7&l« &c&lSH &8&l» &7Vous ne pouvez pas vous écrire à vous-même."
+  personne: "&7&l« &c&lSH &8&l» &7Vous n'avez personne à qui répondre."
+  muet: "&7&l« &c&lSH &8&l» &7Vous êtes &cmuet&7, vos messages privés sont bloqués."
+  # Nom de l'émetteur quand le message vient de la console.
+  nom-console: "SkyHand"
+  # Ligne de celui qui écrit. {emetteur} {destinataire} {heure} {message}
+  envoye:
+    texte: "&eEnvoyé à &6{destinataire} &8&l» &r&7{message}"
+    survol:
+      - "&8Envoyé le &7{heure}"
+      - ""
+      - "&8&o(( &6&oCliquez pour lui réécrire &8&o))"
+    suggerer: "/mp {destinataire} "
+  # Ligne de celui qui reçoit. {emetteur} {destinataire} {heure} {message}
+  recu:
+    texte: "&eReçu de &6{emetteur} &8&l» &r&e{message}"
+    survol:
+      - "&8Reçu le &7{heure}"
+      - ""
+      - "&8&o(( &6&oCliquez pour répondre &8&o))"
+    suggerer: "/mp {emetteur} "
+  # Le destinataire est AFK. {joueur}
+  afk: "&7&l« &6&lSH &8&l» &6{joueur} &7est AFK et ne verra peut-être pas votre message."
+  # Conversation privée (/mp <joueur> sans message). {joueur}
+  conversation-debut: "&7&l« &a&lSH &8&l» &7Ce que vous écrivez dans le chat part maintenant en privé à &a{joueur}&7. Tapez &a/mp {joueur} &7pour revenir au chat public."
+  conversation-fin: "&7&l« &e&lSH &8&l» &7Vous ne parlez plus en privé à &e{joueur}&7, le chat redevient public."
+  conversation-hors-ligne: "&7&l« &6&lSH &8&l» &6{joueur} &7n'est plus en ligne, le chat redevient public."
+  conversation-inactive: "&7&l« &e&lSH &8&l» &7Votre conversation privée avec &e{joueur} &7est fermée faute de message, le chat redevient public."
+
+espion:
+  # {emetteur} {destinataire} {message}
+  mp: "&5[&dSPY&5] &d{emetteur} &e&l> &r&d{destinataire} &f&l»&r &7{message}"
+  # {joueur} {lignes}
+  pancarte:
+    texte: "&5[&dSPY&5] &d{joueur} &7a posé une pancarte &b[Survolez]"
+    survol:
+      - "{lignes}"
+  # {joueur} {nom} (le nouveau nom, l'objet s'affiche à son survol)
+  enclume: "&5[&dSPY&5] &d{joueur} &7a renommé un objet en &f« {nom} »"
+  # {joueur} {titre} {id}
+  livre:
+    texte: "&5[&dSPY&5] &d{joueur} &7a signé le livre &f« {titre} » &b[Lire]"
+    survol:
+      - "&7Cliquez pour lire le livre"
+    executer: "/shchatcontrol book {id}"
+  livre-introuvable: "&7&l« &c&lSH &8&l» &7Ce livre n'est plus en mémoire."
+  actif: "&7&l« &a&lSH &8&l» &7Espion &aallumé&7."
+  coupe: "&7&l« &e&lSH &8&l» &7Espion &ecoupé&7, tapez &e/spy &7pour le rallumer."
+
+# Annonce d'une arrivée. {joueur}
+arrivee:
+  joueur: "&f&l[&r&a+&f&l]&r &a{joueur}"
+  staff: "&f&l[&r&a+&f&l]&r &a{joueur} &7(&2Staff&7)"
+
+# Barre d'action de tous quand un joueur est tué par un autre. {victime} {tueur}
+mort:
+  tue-par-joueur: "&7&l« &c{victime} &fa été tué par &c{tueur} &8&l»"
+
+retrait:
+  introuvable: "&7&l« &c&lSH &8&l» &7Ce message est trop ancien pour être retiré."
+  indisponible: "&7&l« &c&lSH &8&l» &7Le retrait des messages est indisponible sur ce serveur."
+  # {joueur}
+  fait: "&7&l« &a&lSH &8&l» &7Message de &a{joueur} &7retiré du chat."
+
+admin:
+  # {commandes}
+  usage: "&7&l« &e&lSH &8&l» &7Tapez &e/shchatcontrol <{commandes}>&7."
+  usage-remove: "&7&l« &e&lSH &8&l» &7Tapez &e/shchatcontrol remove <id>&7, ou cliquez sur le &c[X] &7d'un message."
+  reload: "&7&l« &a&lSH &8&l» &7Fichiers de SHChatControl rechargés."
+  # {fichier} {erreur}
+  reload-erreur: "&7&l« &c&lSH &8&l» &7Rien n'a changé, &c{fichier} &7est invalide &8({erreur})&7."

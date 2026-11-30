@@ -1,0 +1,101 @@
+# ======================================================================== #
+# La ligne de chat
+#
+# Une ligne est faite des parties ci-dessous, dans l'ordre. Chaque partie :
+#   texte:               le texte : codes &, %placeholders% de l'auteur, {joueur} son pseudo, {message} ce qu'il a
+#                        écrit (placé dans le style en cours à cet endroit, sans lire ses codes).
+#   auteurs:             catégories d'auteur qui montrent la partie (config.yml, categories, plus « joueur » pour
+#                        tous les autres). Absent : toutes.
+#   lecteurs:            une permission : seuls les lecteurs qui l'ont voient la partie ; « !permission » : seuls ceux
+#                        qui ne l'ont pas. Absent : tous les lecteurs.
+#   cacher-si-contient:  mots : la partie est cachée quand son texte rempli contient l'un d'eux.
+#   fiche:               nom d'une fiche de survol (plus bas), montrée au survol de la partie.
+#   survol:              lignes ajoutées au survol, après la fiche.
+#   executer, suggerer, lien ou copier : au clic, lance la commande, l'écrit dans la barre de chat, ouvre le lien ou
+#                        copie le texte. {id} y est l'identifiant du message (bouton de retrait).
+#
+# Dans les textes et les fiches :
+#   {nombre:%placeholder%}   un nombre écrit « 1 500 » (partie entière) ;
+#   {duree:J:H:M}            des jours, heures et minutes écrits « 26 j 9 h », « 8 h 12 min » ou « 12 min » ;
+#   {arrivee}                la date de première connexion du joueur sur ce serveur (formats.date de config.yml).
+# Une ligne de fiche dont une valeur manque (placeholder vide, pas un nombre) est retirée ; une partie dont une valeur
+# manque est cachée.
+#
+# Chaque combinaison de permissions de lecteur donne une variante de la ligne, construite une fois par message et
+# partagée par tous les lecteurs qui l'ont. La personne mentionnée reçoit la sienne (mentions de config.yml).
+# ======================================================================== #
+
+fiches:
+  profil:
+    - "&8» %luckperms_prefix%&r&7{joueur}"
+    - "&8&m---------------"
+    - "&7{nombre:%vault_eco_balance%} pièces"
+    - "&7Sur le serveur depuis le {arrivee}"
+
+parties:
+  signaler:
+    texte: "&e⚠"
+    auteurs:
+      - joueur
+      - vip
+    survol:
+      - "&eCliquez pour signaler &6{joueur}"
+    executer: "/report {joueur}"
+  staff:
+    texte: "&c❤"
+    auteurs:
+      - staff
+    survol:
+      - "&a{joueur} &7est un membre du staff"
+  grade:
+    texte: " %luckperms_prefix%&r"
+    fiche: profil
+    survol:
+      - ""
+      - "&8&o(( &7Cliquez pour lui écrire en privé &8&o))"
+    suggerer: "/mp {joueur} "
+  pseudo:
+    texte: "&7{joueur} &r"
+    auteurs:
+      - joueur
+    fiche: profil
+    survol:
+      - ""
+      - "&8&o(( &7Cliquez pour lui écrire en privé &8&o))"
+    suggerer: "/mp {joueur} "
+  pseudo-vip:
+    texte: "&f{joueur} &r"
+    auteurs:
+      - vip
+    fiche: profil
+    suggerer: "/mp {joueur} "
+  pseudo-staff:
+    texte: "&a{joueur} &r"
+    auteurs:
+      - staff
+    fiche: profil
+    suggerer: "/mp {joueur} "
+  message:
+    texte: "&f&l» &r&7{message} "
+    auteurs:
+      - joueur
+    fiche: profil
+    suggerer: "/mp {joueur} "
+  message-vip:
+    texte: "&f&l» &r&f{message} "
+    auteurs:
+      - vip
+    fiche: profil
+    suggerer: "/mp {joueur} "
+  message-staff:
+    texte: "&8&l» &r&a{message} "
+    auteurs:
+      - staff
+    fiche: profil
+    suggerer: "/mp {joueur} "
+  retirer:
+    texte: "&8[&4X&8]"
+    lecteurs: shchatcontrol.admin.remove
+    survol:
+      - "&cRetirer ce message du chat"
+    executer: "/shchatcontrol remove {id}"

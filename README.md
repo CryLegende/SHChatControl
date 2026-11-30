@@ -1,0 +1,128 @@
+<div align="center">
+
+<img src="assets/logo.png" alt="SkyHand" width="140">
+
+# SHChatControl
+
+*Le chat du serveur : ligne de chat, messages privés, mentions, espion du staff, arrivées et règles de commandes.*
+
+<img src="https://img.shields.io/badge/Paper-26.3-f2a900?style=for-the-badge" alt="Paper 26.3"> <img src="https://img.shields.io/badge/Java-25-e76f00?style=for-the-badge" alt="Java 25"> <img src="https://img.shields.io/badge/SkyHand-Opale%20%C2%B7%20Lobby-3aa655?style=for-the-badge" alt="SkyHand Opale · Lobby">
+
+</div>
+
+---
+
+## Présentation
+
+Tout ce que les joueurs lisent et écrivent dans le chat :
+
+- **la ligne de chat**, faite de parties décrites dans `chat.yml` : signalement, titre, grade, pseudo, message, bouton de
+  retrait du staff. Chaque partie peut dépendre de la catégorie de l'auteur (joueur, VIP, staff) et d'une permission du
+  lecteur, avoir son survol (une fiche du joueur : temps de jeu, monnaies, île, arrivée) et son clic ;
+- **les messages privés** : `/mp` et ses alias, `/r` dans les deux sens, la conversation privée (`/mp <joueur>` sans
+  message : le chat part en privé), l'heure au survol et le clic pour répondre, l'avertissement quand le destinataire est
+  AFK, le joueur hors ligne ou caché à qui l'on propose un `/mail`, le refus pour un joueur muet par LiteBans quel que
+  soit l'alias ;
+- **les mentions** : un pseudo entier écrit dans le chat est mis en avant chez ce joueur seul, avec un son ; jamais vers
+  un joueur caché ;
+- **l'espion du staff**, par permission : messages privés, pancartes posées, objets renommés à l'enclume, livres signés
+  (lisibles d'un clic) ; `/spy` le coupe ou le rallume ;
+- **les arrivées** annoncées dans le chat (rien pour un joueur caché), les messages de départ, d'expulsion et de mort du
+  jeu coupés, un joueur tué par un autre annoncé dans la barre d'action de tous ;
+- **les règles de commandes** de `regles.yml` : des commandes refusées avec un message, par monde et par permission,
+  « /plugin:commande » et boutons de menu compris.
+
+### Le bouton [X] du staff
+
+Chaque joueur garde sur sa connexion ses dernières lignes de chat, telles qu'elles sont parties (survols d'objets
+compris) : une simple référence par ligne. Retirer un message vide le chat de ceux qui l'ont reçu puis leur renvoie leurs
+lignes sans lui, dix joueurs toutes les 50 ms, chacun sur son fil réseau. Rien ne passe par le fil principal, et un
+joueur qui n'a plus le message dans son historique n'est pas touché.
+
+### Performances
+
+La ligne d'un message est construite une fois par variante de lecteur et partagée ; la fiche de survol et les parties
+d'un joueur sont gardées `chat.cache-secondes` ; les mentions passent par un index des pseudos en ligne. Le chat est mis
+en forme sur un fil à part, y compris quand un plugin fait parler un joueur depuis le fil principal. Les messages privés
+ont leur propre fil (la vérification du mute LiteBans est une requête en base).
+
+Utilisé sur : **Opale · Lobby**.
+
+## Pour un autre plugin
+
+Quatre évènements, appelés hors du fil principal (paquet `org.Cry_Legende.sHChatControl.api`) :
+
+| Évènement | Quand | Ce qu'il permet |
+|---|---|---|
+| `ChatAvantEnvoiEvent` | Un message du chat va partir | Changer le message, retirer des destinataires, l'annuler |
+| `ChatApresEnvoiEvent` | Le message est parti | Lire son texte brut et le nombre de destinataires |
+| `MessagePriveEvent` | Un message privé va partir | Changer le texte, l'annuler (prévenir l'émetteur soi-même) |
+| `MentionEvent` | Un joueur va être mis en avant par une mention | L'annuler (le message arrive sans mise en avant ni son) |
+
+Le plugin n'annule jamais un message normal de l'évènement de chat de Paper : un plugin qui l'écoute plus tard le voit
+passer.
+
+## Dépendances
+
+- Optionnelles : `PlaceholderAPI` (valeurs de la ligne de chat et de la fiche), `LiteBans` (messages privés refusés aux
+  joueurs muets)
+
+Le plugin se charge avant `Essentials` pour que `/msg`, `/r`, `/tell`… soient les siens.
+
+## Commandes
+
+| Commande | Alias | Description | Permission |
+|---|---|---|---|
+| `/mp <joueur> <message>` | `/msg`, `/m`, `/mess`, `/messg`, `/message`, `/tell`, `/t`, `/pm`, `/w`, `/whisper` | Envoyer un message privé. | `shchatcontrol.mp` |
+| `/mp <joueur>` | mêmes alias | Parler en privé à ce joueur dans le chat, ou revenir au chat public. | `shchatcontrol.mp` |
+| `/r <message>` | `/reply`, `/rep`, `/repondre` | Répondre au dernier message privé, reçu ou envoyé. | `shchatcontrol.mp` |
+| `/spy` | — | Couper ou rallumer l'espion. | `shchatcontrol.spy` |
+| `/shchatcontrol reload` | — | Recharger les quatre fichiers. | `shchatcontrol.admin.reload` |
+| `/shchatcontrol remove <id>` | — | Retirer un message du chat de tous (le bouton [X]). | `shchatcontrol.admin.remove` |
+
+## Permissions
+
+| Permission | Description | Par défaut |
+|---|---|---|
+| `shchatcontrol.mp` | Envoyer des messages privés (`/mp`), y répondre (`/r`) et parler en privé dans le chat. | `true` |
+| `shchatcontrol.staff` | Ses messages portent la marque du staff dans le chat, son arrivée est annoncée « (Staff) ». | `op` |
+| `shchatcontrol.vip` | Ses messages s'écrivent en blanc dans le chat (grades VIP). | `op` |
+| `shchatcontrol.sansgrade` | Voit les messages des joueurs sans grade dans leur couleur à part. | `op` |
+| `shchatcontrol.spy` | `/spy` pour couper ou rallumer l'espion. | `op` |
+| `shchatcontrol.spy.pm` | Espionne les messages privés. | `op` |
+| `shchatcontrol.spy.sign` | Espionne les pancartes posées. | `op` |
+| `shchatcontrol.spy.anvil` | Espionne les objets renommés à l'enclume. | `op` |
+| `shchatcontrol.spy.book` | Espionne les livres signés et peut les lire. | `op` |
+| `shchatcontrol.admin` | Toutes les sous-commandes de `/shchatcontrol`. | `op` |
+| `shchatcontrol.admin.reload` | Recharger les fichiers du plugin. | `op` |
+| `shchatcontrol.admin.remove` | Voit le bouton [X] des messages du chat et retire un message du chat de tous. | `op` |
+
+## Configuration
+
+Fichiers par défaut, avec des valeurs d'exemple. Cliquez sur un fichier pour l'ouvrir :
+
+<pre>
+plugins/SHChatControl/
+├── <a href="src/main/resources/config.yml">config.yml</a>     catégories d'auteur, cache, mentions, messages privés, retrait, arrivées, morts
+├── <a href="src/main/resources/chat.yml">chat.yml</a>       la ligne de chat, partie par partie, et les fiches de survol
+├── <a href="src/main/resources/regles.yml">regles.yml</a>     les commandes refusées, par monde et par permission
+└── <a href="src/main/resources/messages.yml">messages.yml</a>   tous les textes
+</pre>
+
+## Compilation
+
+Java 25 et Maven :
+
+```bash
+mvn clean package
+```
+
+Le jar est généré dans `target/`. `mvn install` le pose dans le dépôt local pour les plugins qui écoutent ses évènements.
+
+---
+
+<div align="center">
+
+<sub>Développé par <b>Cry_Legende</b> pour le serveur <b>SkyHand</b> · Tous droits réservés</sub>
+
+</div>

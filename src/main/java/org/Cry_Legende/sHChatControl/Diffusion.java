@@ -1,0 +1,162 @@
+package org.Cry_Legende.sHChatControl;
+
+import com.destroystokyo.paper.ClientOption;
+import io.papermc.paper.event.player.AsyncChatEvent;
+import net.kyori.adventure.audience.Audience;
+import net.kyori.adventure.sound.Sound;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
+import org.Cry_Legende.sHChatControl.api.ChatApresEnvoiEvent;
+import org.Cry_Legende.sHChatControl.api.ChatAvantEnvoiEvent;
+import org.Cry_Legende.sHChatControl.api.MentionEvent;
+import org.bukkit.Bukkit;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerQuitEvent;
+
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.atomic.AtomicLong;
+import java.util.logging.Level;
+
+/**
+ * Le chat public. Le message garde le parcours normal du chat de Paper (rien n'est annulé : les plugins qui écoutent
+ * le voient passer), ses destinataires sont repris en tout dernier (MONITOR, quand plus personne ne peut l'annuler) et
+ * la ligne part d'un seul fil, dans le même ordre pour tout le monde. Un message écrit sur le fil principal (un plugin
+ * qui fait parler un joueur) est mis en forme sur ce fil aussi.
+ */
+final class Diffusion implements Listener {
+
+    private record Masque(int valeur, long expire, Reglages reglages) {
+    }
+
+    private final SHChatControl plugin;
+    private final ExecutorService fil;
+    private final AtomicLong compteur = new AtomicLong(System.currentTimeMillis() / 1000L * 1000L);
+    private final Map<UUID, Masque> masques = new ConcurrentHashMap<>();
+
+    Diffusion(SHChatControl plugin, ExecutorService fil) {
+        this.plugin = plugin;
+        this.fil = fil;
+    }
+
+    /** Conversation privée : le message part en privé et l'évènement est annulé, avant les écoutes MONITOR. */
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void conversation(AsyncChatEvent e) {
+        plugin.prives().intercepter(e);
+    }
+
+    /**
+     * Après la modération (SHSkyGuard, LOW), le chat d'île et les menus (qui annulent), InteractiveChat (HIGH) et la
+     * conversation privée (HIGHEST).
+     */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void chat(AsyncChatEvent e) {
+        Player auteur = e.getPlayer();
+        Component message = e.message();
+        List<Player> lecteurs = new ArrayList<>();
+        for (Audience a : e.viewers()) {
+            if (a instanceof Player p) {
+                lecteurs.add(p);
+            }
+        }
+        try {
+            fil.execute(() -> diffuser(auteur, message, lecteurs));
+        } catch (RejectedExecutionException arret) {
+            // Plugin en cours d'arrêt : Paper envoie le message lui-même
+            return;
+        }
+        e.viewers().clear();
+    }
+
+    /** Sur le fil du chat, après les messages en attente : rien ne revient dans les tables après le départ. */
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void depart(PlayerQuitEvent e) {
+        UUID id = e.getPlayer().getUniqueId();
+        try {
+            fil.execute(() -> {
+                masques.remove(id);
+                plugin.auteurs().oublier(id);
+            });
+        } catch (RejectedExecutionException arret) {
+            masques.remove(id);
+        }
+    }
+
+    private void diffuser(Player auteur, Component message, List<Player> lecteurs) {
+        try {
+            Reglages r = plugin.reglages();
+            Set<Player> destinataires = new LinkedHashSet<>(lecteurs);
+            ChatAvantEnvoiEvent avant = new ChatAvantEnvoiEvent(auteur, message, destinataires);
+            Bukkit.getPluginManager().callEvent(avant);
+            if (avant.isCancelled()) {
+                return;
+            }
+            message = avant.getMessage();
+            String id = Long.toString(compteur.incrementAndGet(), 36);
+            Ligne ligne = new Ligne(plugin.auteurs().rendu(auteur, r), message, id);
+            String texte = PlainTextComponentSerializer.plainText().serialize(message);
+            Set<UUID> mentionnes = r.mentions ? plugin.mentions().trouver(texte, auteur.getUniqueId()) : Set.of();
+            long instant = System.nanoTime();
+            List<UUID> recus = new ArrayList<>(destinataires.size());
+            for (Player p : destinataires) {
+                if (!p.isOnline()) {
+                    continue;
+                }
+                if (r.respecterOptionChat && p != auteur
+                        && p.getClientOption(ClientOption.CHAT_VISIBILITY) != ClientOption.ChatVisibility.FULL) {
+                    continue;
+                }
+                int masque = masque(p, r);
+                Component c = null;
+                if (mentionnes.contains(p.getUniqueId()) && !Vanish.cache(p) && auteur.canSee(p)) {
+                    MentionEvent mention = new MentionEvent(auteur, p);
+                    Bukkit.getPluginManager().callEvent(mention);
+                    if (!mention.isCancelled()) {
+                        c = ligne.variante(masque, Mentions.mettreEnAvant(message, p.getName(), r.styleMention));
+                        if (r.sonMention != null) {
+                            p.playSound(r.sonMention, Sound.Emitter.self());
+                        }
+                    }
+                }
+                p.sendMessage(c != null ? c : ligne.variante(masque));
+                recus.add(p.getUniqueId());
+            }
+            plugin.retraits().noter(id, auteur, texte, recus, instant);
+            if (!r.consoleChat.isEmpty()) {
+                Bukkit.getConsoleSender().sendMessage(Couleurs.lire(r.consoleChat.replace("{joueur}", auteur.getName()),
+                        Map.of("message", message)));
+            }
+            Bukkit.getPluginManager().callEvent(new ChatApresEnvoiEvent(auteur, message, texte, recus.size()));
+        } catch (Throwable t) {
+            plugin.getLogger().log(Level.WARNING, "Message de " + auteur.getName() + " non envoyé", t);
+        }
+    }
+
+    /** Les permissions de lecteur de chat.yml d'un joueur, relues après « chat.cache-secondes ». */
+    private int masque(Player p, Reglages r) {
+        long maintenant = System.currentTimeMillis();
+        Masque m = masques.get(p.getUniqueId());
+        if (m != null && m.reglages == r && m.expire > maintenant) {
+            return m.valeur;
+        }
+        int v = 0;
+        List<String> perms = r.permissionsLecteurs;
+        for (int i = 0; i < perms.size(); i++) {
+            if (p.hasPermission(perms.get(i))) {
+                v |= 1 << i;
+            }
+        }
+        masques.put(p.getUniqueId(), new Masque(v, maintenant + r.cacheMillis, r));
+        return v;
+    }
+}
