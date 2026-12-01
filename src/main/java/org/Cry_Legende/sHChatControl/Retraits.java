@@ -83,8 +83,11 @@ final class Retraits implements Listener {
         }
     }
 
-    /** Retire un message du chat de tous ceux qui l'ont reçu. null si le message est inconnu ou trop ancien. */
-    Envoi retirer(String id) {
+    /**
+     * Retire un message du chat de tous ceux qui l'ont reçu. Le chat de celui qui a cliqué est traité tout de suite, les
+     * autres à la suite. null si le message est inconnu ou trop ancien.
+     */
+    Envoi retirer(String id, UUID clic) {
         Envoi e;
         synchronized (recents) {
             e = recents.remove(id);
@@ -95,9 +98,25 @@ final class Retraits implements Listener {
         int lignes = plugin.reglages().lignesVides;
         Object vide = lignes > 0 ? Reseau.paquet(Component.text("\n".repeat(lignes - 1))) : null;
         for (UUID j : e.destinataires()) {
-            file.add(new Travail(j, e, vide));
+            Travail t = new Travail(j, e, vide);
+            if (!j.equals(clic) || !lancer(t)) {
+                file.add(t);
+            }
         }
         return e;
+    }
+
+    /** Envoie le travail sur le fil réseau du joueur. Faux si le joueur ou son historique n'est plus là. */
+    private boolean lancer(Travail t) {
+        Player p = Bukkit.getPlayer(t.joueur());
+        Channel c = p == null ? null : Reseau.canal(p);
+        Historique h = c == null ? null : Historique.de(c);
+        if (h == null) {
+            return false;
+        }
+        long fenetre = plugin.reglages().fenetreRetraitNanos;
+        c.eventLoop().execute(() -> h.effacer(Ligne.MARQUE + t.envoi().id(), t.envoi().instant(), fenetre, t.vide()));
+        return true;
     }
 
     private void avancer() {
@@ -108,18 +127,9 @@ final class Retraits implements Listener {
         int faits = 0;
         Travail t;
         while (faits < budget && (t = file.poll()) != null) {
-            Player p = Bukkit.getPlayer(t.joueur());
-            if (p == null) {
-                continue;
+            if (lancer(t)) {
+                faits++;
             }
-            Channel c = Reseau.canal(p);
-            Historique h = c == null ? null : Historique.de(c);
-            if (h == null) {
-                continue;
-            }
-            faits++;
-            Travail travail = t;
-            c.eventLoop().execute(() -> h.effacer(Ligne.MARQUE + travail.envoi().id(), travail.envoi().instant(), travail.vide()));
         }
     }
 

@@ -12,6 +12,7 @@ import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
@@ -29,22 +30,43 @@ final class Mentions implements Listener {
 
     Mentions() {
         for (Player p : Bukkit.getOnlinePlayers()) {
-            pseudos.put(p.getName().toLowerCase(Locale.ROOT), p.getUniqueId());
+            ajouter(p);
         }
     }
 
     @EventHandler(priority = EventPriority.LOWEST)
     public void arrivee(PlayerJoinEvent e) {
-        pseudos.put(e.getPlayer().getName().toLowerCase(Locale.ROOT), e.getPlayer().getUniqueId());
+        ajouter(e.getPlayer());
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void depart(PlayerQuitEvent e) {
-        pseudos.remove(e.getPlayer().getName().toLowerCase(Locale.ROOT), e.getPlayer().getUniqueId());
+        for (String cle : cles(e.getPlayer().getName())) {
+            pseudos.remove(cle, e.getPlayer().getUniqueId());
+        }
+    }
+
+    private void ajouter(Player p) {
+        for (String cle : cles(p.getName())) {
+            pseudos.put(cle, p.getUniqueId());
+        }
+    }
+
+    /**
+     * Le pseudo en minuscules, et sans son préfixe quand il commence par un signe (joueurs Bedrock : « .Pseudo ») : les
+     * autres l'écrivent sans le point.
+     */
+    private static List<String> cles(String nom) {
+        String bas = nom.toLowerCase(Locale.ROOT);
+        int i = 0;
+        while (i < bas.length() && !mot(bas.charAt(i))) {
+            i++;
+        }
+        return i == 0 || i == bas.length() ? List.of(bas) : List.of(bas, bas.substring(i));
     }
 
     /** Joueurs dont le pseudo entier est un mot du texte, sans l'auteur. */
-    Set<UUID> trouver(String texte, UUID auteur) {
+    Set<UUID> trouver(String texte, UUID auteur, int longueurMin) {
         Set<UUID> out = null;
         int n = texte.length();
         int debut = -1;
@@ -58,7 +80,7 @@ final class Mentions implements Listener {
             }
             if (debut >= 0) {
                 int longueur = i - debut;
-                if (longueur >= 3 && longueur <= 16) {
+                if (longueur >= longueurMin && longueur <= 16) {
                     UUID id = pseudos.get(texte.substring(debut, i).toLowerCase(Locale.ROOT));
                     if (id != null && !id.equals(auteur)) {
                         if (out == null) {

@@ -102,10 +102,12 @@ final class Diffusion implements Listener {
                 return;
             }
             message = avant.getMessage();
+            // Le texte tel que tapé : mentions, console du retrait, relais ; les couleurs et les mots-clés ne sont posés qu'après
+            String texte = PlainTextComponentSerializer.plainText().serialize(message);
+            message = plugin.motsCles().remplacer(auteur, SHChatControl.couleurs(auteur, message, texte));
             String id = Long.toString(compteur.incrementAndGet(), 36);
             Ligne ligne = new Ligne(plugin.auteurs().rendu(auteur, r), message, id);
-            String texte = PlainTextComponentSerializer.plainText().serialize(message);
-            Set<UUID> mentionnes = r.mentions ? plugin.mentions().trouver(texte, auteur.getUniqueId()) : Set.of();
+            Set<UUID> mentionnes = r.mentions ? plugin.mentions().trouver(texte, auteur.getUniqueId(), r.mentionLongueurMin) : Set.of();
             long instant = System.nanoTime();
             List<UUID> recus = new ArrayList<>(destinataires.size());
             for (Player p : destinataires) {

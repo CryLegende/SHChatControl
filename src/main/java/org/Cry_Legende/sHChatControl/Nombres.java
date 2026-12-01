@@ -9,12 +9,12 @@ final class Nombres {
     }
 
     /** Partie entière d'un nombre écrit par un autre plugin (« 44864.37 », « 1,5 »), groupée par trois : null si ce n'en est pas un. */
-    static String entier(String brut) {
+    static String entier(String brut, String separateur) {
         Double v = valeur(brut);
-        return v == null ? null : grouper((long) Math.floor(v));
+        return v == null ? null : grouper((long) Math.floor(v), separateur);
     }
 
-    static String grouper(long n) {
+    static String grouper(long n, String separateur) {
         String chiffres = Long.toString(Math.abs(n));
         StringBuilder out = new StringBuilder(chiffres.length() + chiffres.length() / 3 + 1);
         if (n < 0) {
@@ -26,7 +26,7 @@ final class Nombres {
         }
         out.append(chiffres, 0, tete);
         for (int i = tete; i < chiffres.length(); i += 3) {
-            out.append(' ').append(chiffres, i, i + 3);
+            out.append(separateur).append(chiffres, i, i + 3);
         }
         return out.toString();
     }
@@ -35,7 +35,7 @@ final class Nombres {
      * Une durée donnée en jours, heures et minutes : « 26 j 9 h », « 8 h 12 min », « 12 min ». null si une des valeurs
      * n'est pas un nombre.
      */
-    static String duree(String jours, String heures, String minutes, String uJ, String uH, String uM) {
+    static String duree(String jours, String heures, String minutes, String uJ, String uH, String uM, String separateur) {
         Double j = valeur(jours);
         Double h = valeur(heures);
         Double m = valeur(minutes);
@@ -46,7 +46,7 @@ final class Nombres {
         long hh = (long) Math.floor(h);
         long mm = (long) Math.floor(m);
         if (jj > 0) {
-            return grouper(jj) + " " + uJ + (hh > 0 ? " " + hh + " " + uH : "");
+            return grouper(jj, separateur) + " " + uJ + (hh > 0 ? " " + hh + " " + uH : "");
         }
         if (hh > 0) {
             return hh + " " + uH + (mm > 0 ? " " + mm + " " + uM : "");

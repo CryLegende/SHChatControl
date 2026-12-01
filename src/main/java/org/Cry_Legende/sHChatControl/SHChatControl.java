@@ -21,7 +21,8 @@ import java.util.concurrent.TimeUnit;
 
 public final class SHChatControl extends JavaPlugin {
 
-    private static final List<String> FICHIERS = List.of("config.yml", "messages.yml", "chat.yml", "regles.yml");
+    private static final List<String> FICHIERS = List.of("config.yml", "messages.yml", "chat.yml", "regles.yml", "mots-cles.yml");
+    private static final String PERM_COULEURS = "shchatcontrol.couleurs";
 
     private volatile Reglages reglages;
     private volatile Textes textes;
@@ -35,6 +36,8 @@ public final class SHChatControl extends JavaPlugin {
     private Espion espion;
     private Retraits retraits;
     private Muet muet;
+    private MotsCles motsCles;
+    private Apercu apercu;
 
     @Override
     public void onEnable() {
@@ -44,9 +47,11 @@ public final class SHChatControl extends JavaPlugin {
                 saveResource(f, false);
             }
         }
+        motsCles = new MotsCles(this);
         try {
             reglages = lireReglages();
             textes = new Textes(lireAvecDefauts("messages.yml"));
+            motsCles.appliquer(MotsCles.lire(lire("mots-cles.yml")));
         } catch (RuntimeException e) {
             getLogger().severe("Configuration invalide, plugin désactivé. " + e.getMessage());
             getServer().getPluginManager().disablePlugin(this);
@@ -64,6 +69,7 @@ public final class SHChatControl extends JavaPlugin {
         prives = new Prives(this, filMp);
         espion = new Espion(this);
         retraits = new Retraits(this, filRythme);
+        apercu = new Apercu(this);
         filRythme.scheduleWithFixedDelay(() -> {
             try {
                 prives.inactives();
@@ -79,6 +85,7 @@ public final class SHChatControl extends JavaPlugin {
         pm.registerEvents(retraits, this);
         pm.registerEvents(new Arrivees(this), this);
         pm.registerEvents(new Regles(this), this);
+        pm.registerEvents(apercu, this);
 
         Commandes commandes = new Commandes(this);
         for (String nom : List.of("mp", "r", "spy", "shchatcontrol")) {
@@ -89,7 +96,8 @@ public final class SHChatControl extends JavaPlugin {
         for (Player p : Bukkit.getOnlinePlayers()) {
             retraits.poser(p);
         }
-        getLogger().info(reglages.parties.size() + " parties de ligne, " + reglages.regles.size() + " règles de commandes."
+        getLogger().info(reglages.parties.size() + " parties de ligne, " + reglages.regles.size() + " règles de commandes, "
+                + motsCles.reglage().entrees().size() + " mots-clés."
                 + (papi ? "" : " PlaceholderAPI absent : placeholders non remplis.")
                 + (muet.actif() ? " Mutes lus dans LiteBans." : ""));
     }
@@ -120,8 +128,11 @@ public final class SHChatControl extends JavaPlugin {
             Reglages r = lireReglages();
             fichier = "messages.yml";
             Textes t = new Textes(lireAvecDefauts("messages.yml"));
+            fichier = "mots-cles.yml";
+            MotsCles.Reglage m = MotsCles.lire(lire("mots-cles.yml"));
             reglages = r;
             textes = t;
+            motsCles.appliquer(m);
             auteurs.toutOublier();
         } catch (RuntimeException e) {
             String message = String.valueOf(e.getMessage());
@@ -166,6 +177,25 @@ public final class SHChatControl extends JavaPlugin {
 
     Muet muet() {
         return muet;
+    }
+
+    MotsCles motsCles() {
+        return motsCles;
+    }
+
+    Apercu apercu() {
+        return apercu;
+    }
+
+    /**
+     * Le message d'un joueur avec ses codes de couleur lus, s'il en a le droit ; sinon tel quel (les codes restent du
+     * texte).
+     */
+    static net.kyori.adventure.text.Component couleurs(Player auteur, net.kyori.adventure.text.Component message, String texte) {
+        if (texte.indexOf('&') < 0 || !auteur.hasPermission(PERM_COULEURS)) {
+            return message;
+        }
+        return Couleurs.lire(texte);
     }
 
     private Reglages lireReglages() {

@@ -191,7 +191,14 @@ final class Prives implements Listener {
                 "emetteur", nomEmetteur,
                 "destinataire", destinataire.getName(),
                 "heure", r.formatHeure.format(LocalDateTime.now()));
-        Map<String, Component> inserts = Map.of("message", Component.text(message));
+        Component corps = Component.text(message);
+        if (emetteur instanceof Player p) {
+            corps = SHChatControl.couleurs(p, corps, message);
+            if (plugin.motsCles().prives()) {
+                corps = plugin.motsCles().remplacer(p, corps);
+            }
+        }
+        Map<String, Component> inserts = Map.of("message", corps);
         Component envoye = t.composant("mp.envoye", valeurs, inserts);
         Component recu = t.composant("mp.recu", valeurs, inserts);
         if (envoye != null) {

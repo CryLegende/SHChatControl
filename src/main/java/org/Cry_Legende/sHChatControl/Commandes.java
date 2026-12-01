@@ -124,7 +124,7 @@ final class Commandes implements TabExecutor {
                         t.envoyer(s, "admin.usage-remove");
                         return;
                     }
-                    Retraits.Envoi e = plugin.retraits().retirer(args[1]);
+                    Retraits.Envoi e = plugin.retraits().retirer(args[1], s instanceof Player p ? p.getUniqueId() : null);
                     if (e == null) {
                         t.envoyer(s, "retrait.introuvable");
                     } else if (!Reseau.pret()) {
@@ -132,6 +132,18 @@ final class Commandes implements TabExecutor {
                     } else {
                         t.envoyer(s, "retrait.fait", "joueur", e.auteur());
                         plugin.getLogger().info(s.getName() + " a retiré du chat le message de " + e.auteur() + " « " + e.texte() + " »");
+                    }
+                    return;
+                }
+            }
+            case "objet" -> {
+                // Clic sur un objet montré dans le chat : son aperçu
+                if (s instanceof Player p && args.length >= 2 && p.hasPermission("shchatcontrol.objet")) {
+                    MotsCles.Montre montre = plugin.motsCles().objet(args[1]);
+                    if (montre == null) {
+                        t.envoyer(p, "apercu.introuvable");
+                    } else {
+                        plugin.apercu().ouvrir(p, montre, plugin.motsCles().reglage());
                     }
                     return;
                 }

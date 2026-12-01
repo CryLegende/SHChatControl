@@ -58,6 +58,7 @@ final class Reglages {
     final boolean mentions;
     final Style styleMention;
     final Sound sonMention;
+    final int mentionLongueurMin;
 
     final Sound sonMp;
     final long conversationInactiviteMillis;
@@ -70,14 +71,19 @@ final class Reglages {
     final int historiqueParJoueur;
     final int joueursParTick;
     final int lignesVides;
+    final long fenetreRetraitNanos;
 
     final int livresEnMemoire;
 
     final boolean arrivees;
+    final boolean couperArriveeJeu;
+    final boolean couperDepartJeu;
+    final boolean couperMortJeu;
     final int arriveeDelaiTicks;
     final String arriveePermissionStaff;
     final boolean tuePvpBarre;
 
+    final String separateurMilliers;
     final DateTimeFormatter formatDate;
     final DateTimeFormatter formatHeure;
 
@@ -103,6 +109,7 @@ final class Reglages {
         mentions = config.getBoolean("mentions.actif", true);
         styleMention = Couleurs.style(config.getString("mentions.style", "&e&l"));
         sonMention = son(config.getConfigurationSection("mentions.son"));
+        mentionLongueurMin = Math.max(1, config.getInt("mentions.longueur-minimum", 3));
 
         sonMp = son(config.getConfigurationSection("messages-prives.son"));
         conversationInactiviteMillis = Math.max(0, config.getLong("messages-prives.conversation-inactivite-minutes", 5)) * 60_000L;
@@ -115,14 +122,19 @@ final class Reglages {
         historiqueParJoueur = Math.max(10, Math.min(500, config.getInt("retrait.historique-par-joueur", 100)));
         joueursParTick = Math.max(1, config.getInt("retrait.joueurs-par-tick", 10));
         lignesVides = Math.max(0, config.getInt("retrait.lignes-vides", 100));
+        fenetreRetraitNanos = Math.max(1, config.getLong("retrait.fenetre-secondes", 10)) * 1_000_000_000L;
 
         livresEnMemoire = Math.max(1, config.getInt("espion.livres-en-memoire", 50));
 
         arrivees = config.getBoolean("arrivees.actif", true);
+        couperArriveeJeu = config.getBoolean("arrivees.couper-message-du-jeu", true);
+        couperDepartJeu = config.getBoolean("departs.couper-message-du-jeu", true);
+        couperMortJeu = config.getBoolean("morts.couper-message-du-jeu", true);
         arriveeDelaiTicks = Math.max(0, config.getInt("arrivees.delai-ticks", 1));
         arriveePermissionStaff = config.getString("arrivees.permission-staff", "shchatcontrol.staff");
         tuePvpBarre = config.getBoolean("morts.tue-par-joueur-barre-action", true);
 
+        separateurMilliers = config.getString("formats.separateur-milliers", " ");
         formatDate = DateTimeFormatter.ofPattern(config.getString("formats.date", "dd/MM/yyyy"), Locale.FRANCE);
         formatHeure = DateTimeFormatter.ofPattern(config.getString("formats.heure", "dd/MM/yyyy 'à' HH:mm"), Locale.FRANCE);
 

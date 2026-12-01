@@ -26,8 +26,10 @@ final class Arrivees implements Listener {
 
     @EventHandler(priority = EventPriority.HIGHEST)
     public void arrivee(PlayerJoinEvent e) {
-        e.joinMessage(null);
         Reglages r = plugin.reglages();
+        if (r.couperArriveeJeu) {
+            e.joinMessage(null);
+        }
         if (!r.arrivees) {
             return;
         }
@@ -54,12 +56,16 @@ final class Arrivees implements Listener {
     /** Un départ, expulsion comprise : Paper donne le message d'expulsion à cet évènement. */
     @EventHandler(priority = EventPriority.HIGHEST)
     public void depart(PlayerQuitEvent e) {
-        e.quitMessage(null);
+        if (plugin.reglages().couperDepartJeu) {
+            e.quitMessage(null);
+        }
     }
 
     @EventHandler(priority = EventPriority.HIGHEST)
     public void mort(PlayerDeathEvent e) {
-        e.deathMessage(null);
+        if (plugin.reglages().couperMortJeu) {
+            e.deathMessage(null);
+        }
         Player tueur = e.getEntity().getKiller();
         if (tueur == null || tueur == e.getEntity() || !plugin.reglages().tuePvpBarre) {
             return;

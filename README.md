@@ -25,6 +25,10 @@ Tout ce que les joueurs lisent et écrivent dans le chat :
   soit l'alias ;
 - **les mentions** : un pseudo entier écrit dans le chat est mis en avant chez ce joueur seul, avec un son ; jamais vers
   un joueur caché ;
+- **les mots-clés** de `mots-cles.yml`, dans le chat et les messages privés : `[item]` montre l'objet tenu en main (son
+  survol, et au clic un aperçu de l'objet ou du contenu d'une boîte de shulker ou d'un sac), et chaque mot-clé maison
+  (`[warps]`, `[money]`…) devient un texte rempli pour celui qui l'a tapé, avec son survol et son clic ;
+- **les couleurs** : les codes `&` tapés par un joueur restent du texte, sauf pour qui a `shchatcontrol.couleurs` ;
 - **l'espion du staff**, par permission : messages privés, pancartes posées, objets renommés à l'enclume, livres signés
   (lisibles d'un clic) ; `/spy` le coupe ou le rallume ;
 - **les arrivées** annoncées dans le chat (rien pour un joueur caché), les messages de départ, d'expulsion et de mort du
@@ -41,7 +45,8 @@ joueur qui n'a plus le message dans son historique n'est pas touché.
 
 ### Performances
 
-La ligne d'un message est construite une fois par variante de lecteur et partagée ; la fiche de survol et les parties
+La ligne d'un message est construite une fois par variante de lecteur et partagée, mots-clés compris (remplacés une
+seule fois, avant l'envoi : aucun paquet n'est relu ni réécrit en route) ; la fiche de survol et les parties
 d'un joueur sont gardées `chat.cache-secondes` ; les mentions passent par un index des pseudos en ligne. Le chat est mis
 en forme sur un fil à part, y compris quand un plugin fait parler un joueur depuis le fil principal. Les messages privés
 ont leur propre fil (la vérification du mute LiteBans est une requête en base).
@@ -77,14 +82,17 @@ Le plugin se charge avant `Essentials` pour que `/msg`, `/r`, `/tell`… soient 
 | `/mp <joueur>` | mêmes alias | Parler en privé à ce joueur dans le chat, ou revenir au chat public. | `shchatcontrol.mp` |
 | `/r <message>` | `/reply`, `/rep`, `/repondre` | Répondre au dernier message privé, reçu ou envoyé. | `shchatcontrol.mp` |
 | `/spy` | — | Couper ou rallumer l'espion. | `shchatcontrol.spy` |
-| `/shchatcontrol reload` | — | Recharger les quatre fichiers. | `shchatcontrol.admin.reload` |
+| `/shchatcontrol reload` | — | Recharger les cinq fichiers. | `shchatcontrol.admin.reload` |
 | `/shchatcontrol remove <id>` | — | Retirer un message du chat de tous (le bouton [X]). | `shchatcontrol.admin.remove` |
+| `/shchatcontrol objet <id>` | — | Ouvrir l'aperçu d'un objet montré dans le chat (lancée par le clic sur un `[item]`). | `shchatcontrol.objet` |
 
 ## Permissions
 
 | Permission | Description | Par défaut |
 |---|---|---|
 | `shchatcontrol.mp` | Envoyer des messages privés (`/mp`), y répondre (`/r`) et parler en privé dans le chat. | `true` |
+| `shchatcontrol.objet` | Ouvre l'aperçu d'un objet montré dans le chat (clic sur un `[item]`). | `true` |
+| `shchatcontrol.couleurs` | Ses codes de couleur (`&c`, `&#rrggbb`) sont lus dans ses messages ; sans elle ils restent du texte. | `op` |
 | `shchatcontrol.staff` | Ses messages portent la marque du staff dans le chat, son arrivée est annoncée « (Staff) ». | `op` |
 | `shchatcontrol.vip` | Ses messages s'écrivent en blanc dans le chat (grades VIP). | `op` |
 | `shchatcontrol.sansgrade` | Voit les messages des joueurs sans grade dans leur couleur à part. | `op` |
@@ -105,6 +113,7 @@ Fichiers par défaut, avec des valeurs d'exemple. Cliquez sur un fichier pour l'
 plugins/SHChatControl/
 ├── <a href="src/main/resources/config.yml">config.yml</a>     catégories d'auteur, cache, mentions, messages privés, retrait, arrivées, morts
 ├── <a href="src/main/resources/chat.yml">chat.yml</a>       la ligne de chat, partie par partie, et les fiches de survol
+├── <a href="src/main/resources/mots-cles.yml">mots-cles.yml</a>  les mots-clés du chat et des messages privés ([item]…)
 ├── <a href="src/main/resources/regles.yml">regles.yml</a>     les commandes refusées, par monde et par permission
 └── <a href="src/main/resources/messages.yml">messages.yml</a>   tous les textes
 </pre>

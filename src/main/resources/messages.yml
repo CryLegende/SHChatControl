@@ -88,6 +88,12 @@ arrivee:
 mort:
   tue-par-joueur: "&7&l« &c{victime} &fa été tué par &c{tueur} &8&l»"
 
+# Aperçu d'un objet montré dans le chat (clic sur un [item]). {joueur}
+apercu:
+  titre-objet: "&8&lMenu &8| Objet de {joueur}"
+  titre-contenu: "&8&lMenu &8| Contenu de l'objet de {joueur}"
+  introuvable: "&7&l« &c&lSH &8&l» &7Cet objet n'est plus en mémoire."
+
 retrait:
   introuvable: "&7&l« &c&lSH &8&l» &7Ce message est trop ancien pour être retiré."
   indisponible: "&7&l« &c&lSH &8&l» &7Le retrait des messages est indisponible sur ce serveur."

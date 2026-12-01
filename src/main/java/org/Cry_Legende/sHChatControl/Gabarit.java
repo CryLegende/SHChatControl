@@ -61,14 +61,16 @@ final class Gabarit {
 
     private static String fonction(SHChatControl plugin, String nom, String arguments) {
         String brut = Couleurs.sansCodes(arguments);
+        String separateur = plugin.reglages().separateurMilliers;
         if (nom.equals("nombre")) {
-            return Nombres.entier(brut);
+            return Nombres.entier(brut, separateur);
         }
         String[] parts = brut.split(":", -1);
         if (parts.length != 3) {
             return null;
         }
         Textes t = plugin.textes();
-        return Nombres.duree(parts[0], parts[1], parts[2], t.texte("unites.jours"), t.texte("unites.heures"), t.texte("unites.minutes"));
+        return Nombres.duree(parts[0], parts[1], parts[2], t.texte("unites.jours"), t.texte("unites.heures"), t.texte("unites.minutes"),
+                separateur);
     }
 }

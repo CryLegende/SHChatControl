@@ -1,0 +1,43 @@
+# ======================================================================== #
+# Mots-clés
+#
+# Un mot tapé dans le chat (et dans les messages privés si messages-prives: true) est remplacé, pour tous les
+# lecteurs, par le texte de son mot-clé, rempli pour celui qui l'a tapé. Les majuscules sont ignorées.
+#
+#   mots:         les mots qui le déclenchent.
+#   type: objet   l'objet tenu en main : {objet} son nom (au survol, l'objet lui-même), {quantite} sa quantité ; le clic
+#                 ouvre son aperçu (ou le contenu d'une boîte de shulker ou d'un sac). Main vide : le mot reste tel quel.
+#   texte:        le texte qui remplace le mot : codes &, %placeholders% de l'auteur, {joueur}, {nombre:…}, {duree:…}
+#                 (voir chat.yml). Une valeur manquante laisse le mot tel quel.
+#   survol:       lignes du survol ; une ligne dont une valeur manque est retirée.
+#   executer, suggerer, lien ou copier : le clic.
+#   permission:   seuls les joueurs qui l'ont voient leur mot remplacé. Absent : tous.
+# ======================================================================== #
+
+reglages:
+  # Mots-clés remplacés au plus par message ; les suivants restent du texte.
+  max-par-message: 2
+  # true : les mots-clés marchent aussi dans les messages privés.
+  messages-prives: true
+  # Objets montrés gardés en mémoire pour leur aperçu au clic.
+  objets-en-memoire: 300
+  # Vitres du cadre de l'aperçu d'un objet.
+  apercu-cadre: BLACK_STAINED_GLASS_PANE
+  apercu-coins: WHITE_STAINED_GLASS_PANE
+
+mots-cles:
+  objet:
+    mots:
+      - "[item]"
+      - "[i]"
+    type: objet
+    texte: "&8&l»&r &7x{quantite} {objet}&r &8&l«"
+  ping:
+    mots:
+      - "[ping]"
+    texte: "&f&l»&r &e%player_ping% ms &7de ping &f&l«"
+    survol:
+      - "&fLe ping de &e{joueur} &fest de &e%player_ping% ms"
+      - ""
+      - "&8Tapez [ping] dans le chat pour montrer le vôtre"
+    suggerer: "/mp {joueur} "

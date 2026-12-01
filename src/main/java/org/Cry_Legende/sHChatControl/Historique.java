@@ -16,10 +16,8 @@ final class Historique extends ChannelOutboundHandlerAdapter {
 
     static final String NOM = "shchatcontrol_historique";
     private static final String ENCODEUR = "encoder";
-    /** Une ligne part au plus tard quelques secondes après son message (InteractiveChat la traite à part) : seule cette
-     *  fenêtre est fouillée. */
+    /** Une ligne part au plus une seconde avant l'instant noté de son message (horloges des fils). */
     private static final long FENETRE_AVANT = 1_000_000_000L;
-    private static final long FENETRE_APRES = 10_000_000_000L;
 
     private final Object[] paquets;
     private final long[] instants;
@@ -85,7 +83,7 @@ final class Historique extends ChannelOutboundHandlerAdapter {
      * Sur le fil de la connexion : retire les lignes qui portent la marque (envoyées depuis « depuis », en nanosecondes)
      * et, s'il y en avait, vide le chat du joueur puis lui renvoie ses autres lignes. Rend le nombre de lignes retirées.
      */
-    int effacer(String marque, long depuis, Object vide) {
+    int effacer(String marque, long depuis, long fenetreApres, Object vide) {
         if (contexte == null || taille == 0) {
             return 0;
         }
@@ -95,7 +93,7 @@ final class Historique extends ChannelOutboundHandlerAdapter {
         for (int k = 0; k < taille; k++) {
             int i = (debut + k) % n;
             long ecart = instants[i] - depuis;
-            if (ecart >= -FENETRE_AVANT && ecart <= FENETRE_APRES && Reseau.porte(paquets[i], marque)) {
+            if (ecart >= -FENETRE_AVANT && ecart <= fenetreApres && Reseau.porte(paquets[i], marque)) {
                 paquets[i] = null;
                 retirees++;
             }

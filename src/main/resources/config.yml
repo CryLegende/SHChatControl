@@ -7,8 +7,9 @@
 # Fichiers :
 #   config.yml     Ce fichier : réglages.
 #   chat.yml       La ligne de chat, partie par partie, et les fiches de survol des joueurs.
+#   mots-cles.yml  Les mots-clés du chat et des messages privés ([item], [warps]…) : texte, survol, clic.
 #   regles.yml     Les commandes refusées, par monde et par permission, avec leur message.
-#   messages.yml   Tous les textes : messages privés, espion, arrivées, morts, erreurs.
+#   messages.yml   Tous les textes : messages privés, espion, arrivées, morts, aperçu des objets, erreurs.
 #
 # Commandes :
 #   /mp <joueur> <message>     Envoie un message privé (alias : /msg, /m, /mess, /messg, /message, /tell, /t,
@@ -18,11 +19,14 @@
 #   /r <message>               Répond au dernier joueur qui vous a écrit ou à qui vous avez écrit (alias : /reply,
 #                              /rep, /repondre).
 #   /spy                       Coupe ou rallume l'espion (gardé d'une connexion à l'autre).
-#   /shchatcontrol reload      Recharge les quatre fichiers.
+#   /shchatcontrol reload      Recharge les cinq fichiers.
 #   /shchatcontrol remove <id> Retire un message du chat de tous ceux qui l'ont reçu (le bouton [X] du chat).
+#   /shchatcontrol objet <id>  Ouvre l'aperçu d'un objet montré dans le chat (lancée par le clic sur un [item]).
 #
 # Permissions :
 #   shchatcontrol.mp           /mp, /r et la conversation privée (par défaut : tous).
+#   shchatcontrol.objet        Aperçu d'un objet montré dans le chat (par défaut : tous).
+#   shchatcontrol.couleurs     Ses codes de couleur (&c, &#rrggbb) sont lus ; sans elle ils restent du texte.
 #   shchatcontrol.staff        Marque du staff dans le chat (catégorie « staff » ci-dessous) et arrivée « (Staff) ».
 #   shchatcontrol.vip          Catégorie « vip » ci-dessous.
 #   shchatcontrol.sansgrade    Voit les joueurs sans grade à part (partie de chat.yml qui la demande).
@@ -32,7 +36,7 @@
 #   shchatcontrol.admin        Toutes les sous-commandes de /shchatcontrol.
 #   shchatcontrol.admin.reload, shchatcontrol.admin.remove   Une par sous-commande ; remove montre aussi le bouton
 #                              [X] (partie de chat.yml qui la demande).
-#   Toutes sont à op par défaut, sauf shchatcontrol.mp.
+#   Toutes sont à op par défaut, sauf shchatcontrol.mp et shchatcontrol.objet.
 #
 # Ce que le plugin fait aussi :
 #   - les messages du jeu d'arrivée, de départ, d'expulsion et de mort sont coupés ;
@@ -41,7 +45,7 @@
 #   - les autres plugins reçoivent quatre évènements (paquet org.Cry_Legende.sHChatControl.api) : ChatAvantEnvoiEvent
 #     (destinataires modifiables), ChatApresEnvoiEvent (texte brut), MessagePriveEvent et MentionEvent (annulables).
 #
-# Un reload valide les quatre fichiers avant de les appliquer : si l'un est invalide, rien ne change et le message
+# Un reload valide les cinq fichiers avant de les appliquer : si l'un est invalide, rien ne change et le message
 # donne le fichier et l'erreur. Les noms et alias des commandes demandent un redémarrage.
 # ======================================================================== #
 
@@ -71,6 +75,8 @@ mentions:
     nom: block.note_block.pling
     volume: 0.6
     hauteur: 1.5
+  # Longueur minimum d'un pseudo pour compter comme mention.
+  longueur-minimum: 3
 
 messages-prives:
   # Son joué à celui qui reçoit un message privé. Vide ou none : aucun son.
@@ -97,6 +103,8 @@ retrait:
   joueurs-par-tick: 10
   # Lignes vides envoyées avant de renvoyer le chat, pour pousser l'ancien hors de l'écran.
   lignes-vides: 100
+  # Secondes, après le message, pendant lesquelles ses lignes sont cherchées dans l'historique d'un joueur.
+  fenetre-secondes: 10
 
 espion:
   # Livres signés récents qu'un espion peut encore ouvrir en cliquant.
@@ -105,16 +113,26 @@ espion:
 arrivees:
   # Annonce de l'arrivée d'un joueur (textes arrivee.joueur et arrivee.staff de messages.yml).
   actif: true
+  # true : le message d'arrivée du jeu est coupé.
+  couper-message-du-jeu: true
   # Ticks d'attente avant l'annonce : le joueur voit la sienne et un vanish est déjà posé.
   delai-ticks: 1
   # Permission qui donne le texte arrivee.staff.
   permission-staff: shchatcontrol.staff
 
+departs:
+  # true : le message de départ du jeu (et d'expulsion) est coupé.
+  couper-message-du-jeu: true
+
 morts:
+  # true : le message de mort du jeu est coupé (chat et écran de mort).
+  couper-message-du-jeu: true
   # Un joueur tué par un autre est annoncé dans la barre d'action de tous (texte mort.tue-par-joueur).
   tue-par-joueur-barre-action: true
 
 formats:
+  # Séparateur des milliers de {nombre:…} : « 1 500 ».
+  separateur-milliers: " "
   # Date de {arrivee} dans chat.yml.
   date: "dd/MM/yyyy"
   # Heure de {heure} dans les messages privés.

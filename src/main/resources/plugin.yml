@@ -45,6 +45,12 @@ permissions:
   shchatcontrol.mp:
     description: Envoyer des messages privés (/mp), y répondre (/r) et parler en privé dans le chat.
     default: true
+  shchatcontrol.objet:
+    description: Ouvre l'aperçu d'un objet montré dans le chat (clic sur un [item]).
+    default: true
+  shchatcontrol.couleurs:
+    description: Ses codes de couleur (&c, &#rrggbb) sont lus dans ses messages ; sans elle ils restent du texte.
+    default: op
   shchatcontrol.staff:
     description: Ses messages portent la marque du staff dans le chat, son arrivée est annoncée « (Staff) ».
     default: op
