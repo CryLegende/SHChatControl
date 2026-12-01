@@ -25,6 +25,22 @@ reglages:
   apercu-cadre: BLACK_STAINED_GLASS_PANE
   apercu-coins: WHITE_STAINED_GLASS_PANE
 
+# [/commande] tapée dans le chat (et dans les messages privés si messages-prives: true) : la commande devient
+# cliquable pour tous les lecteurs, comme « [/warp noel] » ou « [/is warps] ».
+commandes:
+  # false : les [/commandes] restent du texte.
+  actif: true
+  # Commandes rendues cliquables au plus par message ; les suivantes restent du texte.
+  max-par-message: 5
+  # {commande} : la commande tapée, avec son « / » (jamais lue comme des codes couleur).
+  texte: "&8&l»&r &f{commande} &8&l«"
+  survol:
+    - "&eCliquez pour utiliser la commande"
+  # suggerer : le clic écrit la commande dans la barre de chat, le lecteur la lance lui-même.
+  # copier : le clic la copie. executer la lancerait tout de suite pour celui qui clique : à éviter, un joueur pourrait
+  # faire lancer n'importe quelle commande aux autres.
+  clic: suggerer
+
 mots-cles:
   objet:
     mots:

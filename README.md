@@ -27,7 +27,8 @@ Tout ce que les joueurs lisent et écrivent dans le chat :
   un joueur caché ;
 - **les mots-clés** de `mots-cles.yml`, dans le chat et les messages privés : `[item]` montre l'objet tenu en main (son
   survol, et au clic un aperçu de l'objet ou du contenu d'une boîte de shulker ou d'un sac), et chaque mot-clé maison
-  (`[warps]`, `[money]`…) devient un texte rempli pour celui qui l'a tapé, avec son survol et son clic ;
+  (`[warps]`, `[money]`…) devient un texte rempli pour celui qui l'a tapé, avec son survol et son clic ; une
+  `[/commande]` tapée devient cliquable (le clic l'écrit dans la barre de chat du lecteur) ;
 - **les couleurs** : les codes `&` tapés par un joueur restent du texte, sauf pour qui a `shchatcontrol.couleurs` ;
 - **l'espion du staff**, par permission : messages privés, pancartes posées, objets renommés à l'enclume, livres signés
   (lisibles d'un clic) ; `/spy` le coupe ou le rallume ;

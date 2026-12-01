@@ -33,8 +33,17 @@ final class MotsCles {
     }
 
     record Reglage(int max, boolean prives, int memoire, Material cadre, Material coins, List<Entree> entrees, Pattern motif,
-                   Map<String, Entree> parMot) {
+                   Map<String, Entree> parMot, Commandes commandes) {
     }
+
+    /** [/commande] tapée par un joueur : rendue cliquable (section « commandes »). */
+    record Commandes(boolean actif, int max, String texte, List<String> survol, ClickEvent.Action action) {
+    }
+
+    /** « [/commande avec ses arguments] » : un « / » collé au crochet, rien d'autre entre crochets. */
+    private static final Pattern COMMANDE = Pattern.compile("\\[(/[^\\[\\]\\s][^\\[\\]]{0,99})]");
+    private static final String COMMANDE_TEXTE = "&8&l»&r &f{commande} &8&l«";
+    private static final List<String> COMMANDE_SURVOL = List.of("&eCliquez pour utiliser la commande");
 
     private final SHChatControl plugin;
     /** Un objet montré dans le chat, gardé pour son aperçu. */
@@ -116,7 +125,26 @@ final class MotsCles {
             }
             motif = Pattern.compile(s.toString(), Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
         }
-        return new Reglage(max, prives, memoire, cadre, coins, List.copyOf(entrees), motif, Map.copyOf(parMot));
+        return new Reglage(max, prives, memoire, cadre, coins, List.copyOf(entrees), motif, Map.copyOf(parMot),
+                commandes(f.getConfigurationSection("commandes")));
+    }
+
+    /** Section « commandes » ; absente : actives, au format d'avant (« » /commande « »). */
+    private static Commandes commandes(ConfigurationSection c) {
+        if (c == null) {
+            return new Commandes(true, 5, COMMANDE_TEXTE, COMMANDE_SURVOL, ClickEvent.Action.SUGGEST_COMMAND);
+        }
+        List<String> survol = c.isList("survol") ? c.getStringList("survol")
+                : c.isString("survol") ? List.of(c.getString("survol")) : c.contains("survol") ? List.of() : COMMANDE_SURVOL;
+        String clic = c.getString("clic", "suggerer").strip().toLowerCase(Locale.ROOT);
+        ClickEvent.Action action = switch (clic) {
+            case "suggerer" -> ClickEvent.Action.SUGGEST_COMMAND;
+            case "executer" -> ClickEvent.Action.RUN_COMMAND;
+            case "copier" -> ClickEvent.Action.COPY_TO_CLIPBOARD;
+            default -> throw new IllegalArgumentException("mots-cles.yml : commandes.clic « " + clic + " » inconnu (suggerer, executer ou copier)");
+        };
+        return new Commandes(c.getBoolean("actif", true), Math.max(0, c.getInt("max-par-message", 5)),
+                c.getString("texte", COMMANDE_TEXTE), List.copyOf(survol), action);
     }
 
     void appliquer(Reglage r) {
@@ -128,25 +156,55 @@ final class MotsCles {
         return r != null && r.prives;
     }
 
-    /** Le message avec ses mots-clés remplacés pour cet auteur (au plus « max-par-message »). */
+    /**
+     * Le message avec ses mots-clés remplacés pour cet auteur (au plus « max-par-message »), puis ses [/commandes]
+     * rendues cliquables. Le message est d'abord recollé : un filtre passé avant (SHSkyGuard, minuscules ou mots masqués)
+     * le coupe en morceaux, et un mot-clé à cheval sur deux morceaux ne serait pas trouvé.
+     */
     Component remplacer(Player auteur, Component message) {
         Reglage r = reglage;
-        if (r == null || r.motif == null || r.max == 0) {
+        if (r == null) {
+            return message;
+        }
+        boolean mots = r.motif != null && r.max > 0;
+        Commandes c = r.commandes;
+        boolean commandes = c.actif && c.max > 0;
+        if (!mots && !commandes) {
             return message;
         }
         String brut = PlainTextComponentSerializer.plainText().serialize(message);
-        if (brut.indexOf('[') < 0 && !r.motif.matcher(brut).find()) {
+        mots = mots && r.motif.matcher(brut).find();
+        commandes = commandes && brut.indexOf("[/") >= 0 && COMMANDE.matcher(brut).find();
+        if (!mots && !commandes) {
             return message;
         }
-        Map<Entree, Component> faits = new HashMap<>();
-        return message.replaceText(TextReplacementConfig.builder().match(r.motif).times(r.max).replacement((trouve, bloc) -> {
-            Entree e = r.parMot.get(trouve.group().toLowerCase(Locale.ROOT));
-            if (e == null || (!e.permission.isEmpty() && !auteur.hasPermission(e.permission))) {
-                return bloc;
-            }
-            Component c = faits.computeIfAbsent(e, x -> construire(auteur, x, r));
-            return c == null ? bloc : c;
-        }).build());
+        message = message.compact();
+        if (mots) {
+            Map<Entree, Component> faits = new HashMap<>();
+            message = message.replaceText(TextReplacementConfig.builder().match(r.motif).times(r.max).replacement((trouve, bloc) -> {
+                Entree e = r.parMot.get(trouve.group().toLowerCase(Locale.ROOT));
+                if (e == null || (!e.permission.isEmpty() && !auteur.hasPermission(e.permission))) {
+                    return bloc;
+                }
+                Component fait = faits.computeIfAbsent(e, x -> construire(auteur, x, r));
+                return fait == null ? bloc : fait;
+            }).build());
+        }
+        if (commandes) {
+            message = message.replaceText(TextReplacementConfig.builder().match(COMMANDE).times(c.max)
+                    .replacement((trouve, bloc) -> commande(trouve.group(1).strip(), c)).build());
+        }
+        return message;
+    }
+
+    /** Une [/commande] : son texte, son survol, son clic. La commande tapée n'est jamais lue comme des codes. */
+    private static Component commande(String commande, Commandes c) {
+        Map<String, Component> valeur = Map.of("commande", Component.text(commande));
+        Component texte = Couleurs.lire(c.texte, valeur);
+        if (!c.survol.isEmpty()) {
+            texte = texte.hoverEvent(HoverEvent.showText(Couleurs.lire(String.join("\n", c.survol), valeur)));
+        }
+        return texte.clickEvent(Auteurs.clic(c.action, commande));
     }
 
     /** Le texte d'un mot-clé pour l'auteur, ou null quand il ne peut pas être fait (main vide, valeur manquante). */

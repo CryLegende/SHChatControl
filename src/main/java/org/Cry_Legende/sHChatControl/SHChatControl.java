@@ -97,7 +97,8 @@ public final class SHChatControl extends JavaPlugin {
             retraits.poser(p);
         }
         getLogger().info(reglages.parties.size() + " parties de ligne, " + reglages.regles.size() + " règles de commandes, "
-                + motsCles.reglage().entrees().size() + " mots-clés."
+                + motsCles.reglage().entrees().size() + " mots-clés"
+                + (motsCles.reglage().commandes().actif() ? ", [/commandes] cliquables." : ".")
                 + (papi ? "" : " PlaceholderAPI absent : placeholders non remplis.")
                 + (muet.actif() ? " Mutes lus dans LiteBans." : ""));
     }
