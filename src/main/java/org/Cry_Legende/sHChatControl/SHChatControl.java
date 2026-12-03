@@ -3,15 +3,14 @@ package org.Cry_Legende.sHChatControl;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.PluginCommand;
+import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
+import java.io.IOException;
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.ExecutorService;
@@ -50,7 +49,7 @@ public final class SHChatControl extends JavaPlugin {
         motsCles = new MotsCles(this);
         try {
             reglages = lireReglages();
-            textes = new Textes(lireAvecDefauts("messages.yml"));
+            textes = new Textes(charger("messages.yml"));
             motsCles.appliquer(MotsCles.lire(lire("mots-cles.yml")));
         } catch (RuntimeException e) {
             getLogger().severe("Configuration invalide, plugin désactivé. " + e.getMessage());
@@ -78,6 +77,9 @@ public final class SHChatControl extends JavaPlugin {
             }
         }, 30, 30, TimeUnit.SECONDS);
 
+        // en premier : un « :shop » du chat est retiré avant que les autres écoutes du chat le voient
+        CommandesRatees commandesRatees = new CommandesRatees(this);
+        pm.registerEvents(commandesRatees, this);
         pm.registerEvents(new Diffusion(this, filChat), this);
         pm.registerEvents(mentions, this);
         pm.registerEvents(prives, this);
@@ -96,9 +98,11 @@ public final class SHChatControl extends JavaPlugin {
         for (Player p : Bukkit.getOnlinePlayers()) {
             retraits.poser(p);
         }
+        commandesRatees.connaitreLesJoueursEnLigne();
         getLogger().info(reglages.parties.size() + " parties de ligne, " + reglages.regles.size() + " règles de commandes, "
                 + motsCles.reglage().entrees().size() + " mots-clés"
                 + (motsCles.reglage().commandes().actif() ? ", [/commandes] cliquables." : ".")
+                + (reglages.corrections.actif() ? " Commandes ratées corrigées." : "")
                 + (papi ? "" : " PlaceholderAPI absent : placeholders non remplis.")
                 + (muet.actif() ? " Mutes lus dans LiteBans." : ""));
     }
@@ -128,7 +132,7 @@ public final class SHChatControl extends JavaPlugin {
         try {
             Reglages r = lireReglages();
             fichier = "messages.yml";
-            Textes t = new Textes(lireAvecDefauts("messages.yml"));
+            Textes t = new Textes(charger("messages.yml"));
             fichier = "mots-cles.yml";
             MotsCles.Reglage m = MotsCles.lire(lire("mots-cles.yml"));
             reglages = r;
@@ -200,7 +204,7 @@ public final class SHChatControl extends JavaPlugin {
     }
 
     private Reglages lireReglages() {
-        return Reglages.lire(lireAvecDefauts("config.yml"), lire("chat.yml"), lire("regles.yml"));
+        return Reglages.lire(charger("config.yml", "categories"), lire("chat.yml"), lire("regles.yml"));
     }
 
     /**
@@ -221,14 +225,16 @@ public final class SHChatControl extends JavaPlugin {
         }
     }
 
-    /** config.yml et messages.yml : une clé absente du fichier du serveur prend la valeur du jar. */
-    private YamlConfiguration lireAvecDefauts(String nom) {
-        YamlConfiguration fichier = lire(nom);
-        InputStream flux = getResource(nom);
-        if (flux != null) {
-            fichier.setDefaults(YamlConfiguration.loadConfiguration(new InputStreamReader(flux, StandardCharsets.UTF_8)));
+    /**
+     * config.yml et messages.yml : les options nouvelles du jar sont ajoutées au fichier du serveur (sauf dans les
+     * sections de contenu), et une clé encore absente prend la valeur du jar.
+     */
+    private YamlConfiguration charger(String nom, String... contenus) {
+        try {
+            return FichierConfig.charger(this, nom, contenus);
+        } catch (IOException | InvalidConfigurationException e) {
+            throw new IllegalArgumentException(nom + " illisible, " + e.getMessage(), e);
         }
-        return fichier;
     }
 
     /** chat.yml et regles.yml : le fichier du serveur seul, une partie ou une règle retirée ne revient pas du jar. */

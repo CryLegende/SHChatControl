@@ -4,7 +4,7 @@
 
 # SHChatControl
 
-*Le chat du serveur : ligne de chat, messages privés, mentions, espion du staff, arrivées et règles de commandes.*
+*Le chat du serveur : ligne de chat, messages privés, mentions, espion du staff, arrivées, règles de commandes et commandes mal tapées.*
 
 <img src="https://img.shields.io/badge/Paper-26.3-f2a900?style=for-the-badge" alt="Paper 26.3"> <img src="https://img.shields.io/badge/Java-25-e76f00?style=for-the-badge" alt="Java 25"> <img src="https://img.shields.io/badge/SkyHand-Opale%20%C2%B7%20Lobby-3aa655?style=for-the-badge" alt="SkyHand Opale · Lobby">
 
@@ -35,7 +35,12 @@ Tout ce que les joueurs lisent et écrivent dans le chat :
 - **les arrivées** annoncées dans le chat (rien pour un joueur caché), les messages de départ, d'expulsion et de mort du
   jeu coupés, un joueur tué par un autre annoncé dans la barre d'action de tous ;
 - **les règles de commandes** de `regles.yml` : des commandes refusées avec un message, par monde et par permission,
-  « /plugin:commande » et boutons de menu compris.
+  « /plugin:commande » et boutons de menu compris ;
+- **les commandes mal tapées**, sans que le joueur s'en aperçoive : « /SHOP », « / shop », « /spawn, » ou « //shop » sont
+  relancées sous leur bonne forme ; une faute de frappe (« /sho », « /sapwn ») est corrigée parmi les commandes que le
+  joueur voit avec Tab, lancée quand une seule correspond, sinon proposée à la place de « Commande inconnue » ;
+  « :shop » ou « !vote » écrit dans le chat lance la commande sans être montré à personne (jamais un smiley comme
+  « :p »). Une commande relancée passe par les mêmes contrôles qu'une commande tapée.
 
 ### Le bouton [X] du staff
 

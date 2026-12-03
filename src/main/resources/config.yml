@@ -2,7 +2,8 @@
 # SHChatControl
 #
 # Le chat du serveur : la ligne de chat (chat.yml), les messages privés, les mentions, l'espion du staff, les
-# arrivées et les morts, et les règles de commandes (regles.yml). Les textes sont dans messages.yml.
+# arrivées et les morts, les règles de commandes (regles.yml) et les commandes mal tapées. Les textes sont dans
+# messages.yml.
 #
 # Fichiers :
 #   config.yml     Ce fichier : réglages.
@@ -39,6 +40,8 @@
 #   Toutes sont à op par défaut, sauf shchatcontrol.mp et shchatcontrol.objet.
 #
 # Ce que le plugin fait aussi :
+#   - une commande mal tapée (« /SHOP », « / shop », « /spawn, », « /sho ») est relancée sous sa bonne forme, et
+#     « :shop » écrit dans le chat lance /shop sans être montré (section commandes-ratees plus bas) ;
 #   - les messages du jeu d'arrivée, de départ, d'expulsion et de mort sont coupés ;
 #   - un joueur caché (vanish) n'a pas d'annonce d'arrivée, ne peut pas être mentionné, et un message privé vers lui
 #     répond qu'il n'est pas en ligne ;
@@ -129,6 +132,42 @@ morts:
   couper-message-du-jeu: true
   # Un joueur tué par un autre est annoncé dans la barre d'action de tous (texte mort.tue-par-joueur).
   tue-par-joueur-barre-action: true
+
+commandes-ratees:
+  # true : quand le serveur ne connaît pas une commande tapée par un joueur et que sa bonne forme est évidente
+  # (majuscules, accents, espace après le /, signe collé comme « /spawn, » ou « //shop »), elle est relancée sous cette
+  # forme sans aucun message. La commande relancée passe par les mêmes contrôles qu'une commande tapée (règles,
+  # blocages, mutes). Une commande lancée par un plugin pour le joueur n'est jamais corrigée.
+  actif: true
+  # Ligne de la console pour chaque commande relancée : {joueur}, {tapee} (ce que le joueur a écrit) et {lancee}.
+  # Vide : rien.
+  console: "{joueur} {tapee} -> {lancee}"
+  fautes:
+    # true : une faute de frappe (« /sho », « /sapwn ») est cherchée parmi les commandes que le joueur voit avec Tab.
+    actif: true
+    # Un début de commande d'au moins ce nombre de lettres la trouve (« /sho » : /shop).
+    debut-de-commande: 3
+    # Une faute est permise à partir de une-faute lettres tapées, deux à partir de deux-fautes. Une faute : une lettre
+    # en trop, en moins ou changée, ou deux lettres inversées ; sur la première lettre, elle compte double.
+    une-faute: 4
+    deux-fautes: 8
+    # true : quand une seule commande correspond et que rien n'est écrit derrière, elle est lancée sans message.
+    # Sinon le joueur voit commandes-ratees.proposition (messages.yml) avec les commandes à cliquer.
+    lancer-si-sur: true
+    # Nombre de commandes proposées au plus.
+    propositions: 3
+    # Commandes qu'une faute de frappe ne lance jamais d'elle-même : elles sont seulement proposées. Une par ligne,
+    # sans le /.
+    toujours-proposer:
+  chat:
+    # Un message du chat qui commence par un de ces signes collé à une commande que le joueur voit avec Tab
+    # (« :shop », « !vote ») n'est montré à personne, et la commande est lancée à la place. Aucun signe : le chat
+    # n'est jamais touché.
+    prefixes:
+      - ":"
+      - "!"
+    # Lettres minimum de la commande après le signe : « :p », « :D » ou « :v » restent des smileys.
+    longueur-minimum: 3
 
 formats:
   # Séparateur des milliers de {nombre:…} : « 1 500 ».

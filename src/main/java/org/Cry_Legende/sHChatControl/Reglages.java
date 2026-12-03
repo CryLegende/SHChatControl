@@ -47,6 +47,11 @@ final class Reglages {
     record Regle(String nom, List<String[]> commandes, Set<String> mondes, String sautPermission, List<String> message) {
     }
 
+    /** Section commandes-ratees de config.yml. */
+    record Corrections(boolean actif, String console, boolean fautes, Rapprochement rapprochement, boolean lancerSiSur,
+                       int propositions, Set<String> toujoursProposer, List<String> prefixes, int longueurMinimum) {
+    }
+
     final Map<String, String> categories;
     final List<Partie> parties;
     final List<String> permissionsLecteurs;
@@ -88,6 +93,8 @@ final class Reglages {
     final DateTimeFormatter formatHeure;
 
     final List<Regle> regles;
+
+    final Corrections corrections;
 
     private Reglages(YamlConfiguration config, YamlConfiguration chat, YamlConfiguration regles) {
         Map<String, String> cat = new LinkedHashMap<>();
@@ -137,6 +144,35 @@ final class Reglages {
         separateurMilliers = config.getString("formats.separateur-milliers", " ");
         formatDate = DateTimeFormatter.ofPattern(config.getString("formats.date", "dd/MM/yyyy"), Locale.FRANCE);
         formatHeure = DateTimeFormatter.ofPattern(config.getString("formats.heure", "dd/MM/yyyy 'à' HH:mm"), Locale.FRANCE);
+
+        Set<String> toujours = new HashSet<>();
+        for (String commande : vide(liste(config, "commandes-ratees.fautes.toujours-proposer"))) {
+            String t = commande.strip().toLowerCase(Locale.ROOT);
+            if (t.startsWith("/")) {
+                t = t.substring(1);
+            }
+            if (!t.isEmpty()) {
+                toujours.add(t);
+            }
+        }
+        List<String> prefixes = new ArrayList<>();
+        for (String p : vide(liste(config, "commandes-ratees.chat.prefixes"))) {
+            if (!p.isBlank()) {
+                prefixes.add(p);
+            }
+        }
+        corrections = new Corrections(
+                config.getBoolean("commandes-ratees.actif", true),
+                config.getString("commandes-ratees.console", "{joueur} {tapee} -> {lancee}"),
+                config.getBoolean("commandes-ratees.fautes.actif", true),
+                new Rapprochement(config.getInt("commandes-ratees.fautes.debut-de-commande", 3),
+                        config.getInt("commandes-ratees.fautes.une-faute", 4),
+                        config.getInt("commandes-ratees.fautes.deux-fautes", 8)),
+                config.getBoolean("commandes-ratees.fautes.lancer-si-sur", true),
+                Math.max(1, config.getInt("commandes-ratees.fautes.propositions", 3)),
+                Set.copyOf(toujours),
+                List.copyOf(prefixes),
+                Math.max(1, config.getInt("commandes-ratees.chat.longueur-minimum", 3)));
 
         Map<String, List<String>> f = new LinkedHashMap<>();
         ConfigurationSection fs = chat.getConfigurationSection("fiches");

@@ -100,6 +100,20 @@ retrait:
   # {joueur}
   fait: "&7&l« &a&lSH &8&l» &7Message de &a{joueur} &7retiré du chat."
 
+# Commande inconnue qui ressemble à des commandes du joueur (config.yml, commandes-ratees.fautes).
+commandes-ratees:
+  # {commandes} : les commandes proposées.
+  proposition: "&7&l« &f&lSH &8&l» &fCommande inconnue, vouliez-vous dire {commandes} &f?"
+  # Une commande proposée, avec ce qui était écrit derrière. {commande}
+  commande:
+    texte: "&e{commande}"
+    survol:
+      - "&7Cliquez pour l'écrire dans le chat."
+    suggerer: "{commande}"
+  # Entre deux commandes proposées, puis avant la dernière.
+  separateur: "&f, "
+  dernier-separateur: " &fou "
+
 admin:
   # {commandes}
   usage: "&7&l« &e&lSH &8&l» &7Tapez &e/shchatcontrol <{commandes}>&7."
