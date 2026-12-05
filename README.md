@@ -23,12 +23,14 @@ Tout ce que les joueurs lisent et écrivent dans le chat :
   message : le chat part en privé), l'heure au survol et le clic pour répondre, l'avertissement quand le destinataire est
   AFK, le joueur hors ligne ou caché à qui l'on propose un `/mail`, le refus pour un joueur muet par LiteBans quel que
   soit l'alias ;
-- **les mentions** : un pseudo entier écrit dans le chat est mis en avant chez ce joueur seul, avec un son ; jamais vers
-  un joueur caché ;
+- **les mentions** : un pseudo entier écrit dans le chat est mis en avant chez ce joueur, avec un son, et chez l'auteur du
+  message, sans le son ; les autres lisent le message normal, et un joueur caché n'est jamais mentionné ;
 - **les mots-clés** de `mots-cles.yml`, dans le chat et les messages privés : `[item]` montre l'objet tenu en main (son
   survol, et au clic un aperçu de l'objet ou du contenu d'une boîte de shulker ou d'un sac), et chaque mot-clé maison
   (`[warps]`, `[money]`…) devient un texte rempli pour celui qui l'a tapé, avec son survol et son clic ; une
-  `[/commande]` tapée devient cliquable (le clic l'écrit dans la barre de chat du lecteur) ;
+  `[/commande]` tapée devient cliquable (le clic l'écrit dans la barre de chat du lecteur) ; la touche Tab du chat
+  propose à chaque joueur les mots-clés qu'il a le droit d'utiliser, avec les pseudos, dans le chat comme après `/mp` et
+  `/r` ;
 - **les couleurs** : les codes `&` tapés par un joueur restent du texte, sauf pour qui a `shchatcontrol.couleurs` ;
 - **l'espion du staff**, par permission : messages privés, pancartes posées, objets renommés à l'enclume, livres signés
   (lisibles d'un clic) ; `/spy` le coupe ou le rallume ;
@@ -53,7 +55,9 @@ joueur qui n'a plus le message dans son historique n'est pas touché.
 
 La ligne d'un message est construite une fois par variante de lecteur et partagée, mots-clés compris (remplacés une
 seule fois, avant l'envoi : aucun paquet n'est relu ni réécrit en route) ; la fiche de survol et les parties
-d'un joueur sont gardées `chat.cache-secondes` ; les mentions passent par un index des pseudos en ligne. Le chat est mis
+d'un joueur sont gardées `chat.cache-secondes` ; les mentions passent par un index des pseudos en ligne, et la ligne de
+l'auteur reprend celle du joueur cité quand il n'en cite qu'un. La liste de complétion d'un joueur n'est envoyée qu'à la
+connexion puis, pour ce qui a changé, après un reload ou un changement de ses permissions. Le chat est mis
 en forme sur un fil à part, y compris quand un plugin fait parler un joueur depuis le fil principal. Les messages privés
 ont leur propre fil (la vérification du mute LiteBans est une requête en base).
 
@@ -121,7 +125,7 @@ Fichiers par défaut, avec des valeurs d'exemple. Cliquez sur un fichier pour l'
 
 <pre>
 plugins/SHChatControl/
-├── <a href="src/main/resources/config.yml">config.yml</a>     catégories d'auteur, cache, mentions, messages privés, retrait, arrivées, morts
+├── <a href="src/main/resources/config.yml">config.yml</a>     catégories d'auteur, cache, mentions, complétion, messages privés, retrait, arrivées, morts
 ├── <a href="src/main/resources/chat.yml">chat.yml</a>       la ligne de chat, partie par partie, et les fiches de survol
 ├── <a href="src/main/resources/mots-cles.yml">mots-cles.yml</a>  les mots-clés du chat et des messages privés ([item]…)
 ├── <a href="src/main/resources/regles.yml">regles.yml</a>     les commandes refusées, par monde et par permission

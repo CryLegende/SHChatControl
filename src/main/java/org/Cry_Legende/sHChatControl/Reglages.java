@@ -64,6 +64,10 @@ final class Reglages {
     final Style styleMention;
     final Sound sonMention;
     final int mentionLongueurMin;
+    final boolean mentionVueParAuteur;
+
+    final boolean completion;
+    final boolean completionTousLesMots;
 
     final Sound sonMp;
     final long conversationInactiviteMillis;
@@ -117,6 +121,10 @@ final class Reglages {
         styleMention = Couleurs.style(config.getString("mentions.style", "&e&l"));
         sonMention = son(config.getConfigurationSection("mentions.son"));
         mentionLongueurMin = Math.max(1, config.getInt("mentions.longueur-minimum", 3));
+        mentionVueParAuteur = config.getBoolean("mentions.auteur-voit-ses-mentions", true);
+
+        completion = config.getBoolean("completion.actif", true);
+        completionTousLesMots = config.getBoolean("completion.tous-les-mots", false);
 
         sonMp = son(config.getConfigurationSection("messages-prives.son"));
         conversationInactiviteMillis = Math.max(0, config.getLong("messages-prives.conversation-inactivite-minutes", 5)) * 60_000L;

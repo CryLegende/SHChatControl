@@ -110,6 +110,13 @@ final class Diffusion implements Listener {
             Set<UUID> mentionnes = r.mentions ? plugin.mentions().trouver(texte, auteur.getUniqueId(), r.mentionLongueurMin) : Set.of();
             long instant = System.nanoTime();
             List<UUID> recus = new ArrayList<>(destinataires.size());
+            // L'auteur voit en surbrillance les pseudos qui ont vraiment été mis en avant chez les autres : il est servi en dernier
+            boolean auteurAttend = r.mentionVueParAuteur && !mentionnes.isEmpty();
+            int masqueAuteur = 0;
+            boolean auteurLit = false;
+            List<String> mis = null;
+            Component premiere = null;
+            int masquePremiere = 0;
             for (Player p : destinataires) {
                 if (!p.isOnline()) {
                     continue;
@@ -119,6 +126,12 @@ final class Diffusion implements Listener {
                     continue;
                 }
                 int masque = masque(p, r);
+                if (auteurAttend && p == auteur) {
+                    masqueAuteur = masque;
+                    auteurLit = true;
+                    recus.add(p.getUniqueId());
+                    continue;
+                }
                 Component c = null;
                 if (mentionnes.contains(p.getUniqueId()) && !Vanish.cache(p) && auteur.canSee(p)) {
                     MentionEvent mention = new MentionEvent(auteur, p);
@@ -128,10 +141,30 @@ final class Diffusion implements Listener {
                         if (r.sonMention != null) {
                             p.playSound(r.sonMention, Sound.Emitter.self());
                         }
+                        if (auteurAttend) {
+                            if (mis == null) {
+                                mis = new ArrayList<>(2);
+                                premiere = c;
+                                masquePremiere = masque;
+                            }
+                            mis.add(p.getName());
+                        }
                     }
                 }
                 p.sendMessage(c != null ? c : ligne.variante(masque));
                 recus.add(p.getUniqueId());
+            }
+            if (auteurLit) {
+                Component c;
+                if (mis == null) {
+                    c = ligne.variante(masqueAuteur);
+                } else if (mis.size() == 1 && masquePremiere == masqueAuteur) {
+                    // Un seul pseudo, même variante de lecteur : c'est la ligne déjà faite pour le mentionné
+                    c = premiere;
+                } else {
+                    c = ligne.variante(masqueAuteur, Mentions.mettreEnAvant(message, mis, r.styleMention));
+                }
+                auteur.sendMessage(c);
             }
             plugin.retraits().noter(id, auteur, texte, recus, instant);
             if (!r.consoleChat.isEmpty()) {

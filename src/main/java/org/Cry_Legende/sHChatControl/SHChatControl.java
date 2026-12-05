@@ -38,6 +38,7 @@ public final class SHChatControl extends JavaPlugin {
     private MotsCles motsCles;
     private Apercu apercu;
     private CouleurGrade couleurGrade;
+    private Completions completions;
     private Runnable retirerPapi;
 
     @Override
@@ -97,6 +98,11 @@ public final class SHChatControl extends JavaPlugin {
         pm.registerEvents(new Arrivees(this), this);
         pm.registerEvents(new Regles(this), this);
         pm.registerEvents(apercu, this);
+        completions = new Completions(this, filRythme);
+        pm.registerEvents(completions, this);
+        if (couleurGrade != null) {
+            couleurGrade.surRecalcul(completions::apresRecalcul, completions::apresRecalculGroupe);
+        }
 
         Commandes commandes = new Commandes(this);
         for (String nom : List.of("mp", "r", "spy", "shchatcontrol")) {
@@ -107,6 +113,7 @@ public final class SHChatControl extends JavaPlugin {
         for (Player p : Bukkit.getOnlinePlayers()) {
             retraits.poser(p);
         }
+        completions.toutActualiser();
         commandesRatees.connaitreLesJoueursEnLigne();
         getLogger().info(reglages.parties.size() + " parties de ligne, " + reglages.regles.size() + " règles de commandes, "
                 + motsCles.reglage().entrees().size() + " mots-clés"
@@ -126,6 +133,9 @@ public final class SHChatControl extends JavaPlugin {
         }
         if (couleurGrade != null) {
             couleurGrade.arreter();
+        }
+        if (completions != null) {
+            completions.arreter();
         }
         if (retraits != null) {
             retraits.arreter();
@@ -161,6 +171,7 @@ public final class SHChatControl extends JavaPlugin {
             textes.envoyer(s, "admin.reload-erreur", "fichier", fichier, "erreur", ligne < 0 ? message : message.substring(0, ligne));
             return;
         }
+        completions.toutActualiser();
         textes.envoyer(s, "admin.reload");
     }
 
@@ -182,6 +193,10 @@ public final class SHChatControl extends JavaPlugin {
 
     Mentions mentions() {
         return mentions;
+    }
+
+    Completions completions() {
+        return completions;
     }
 
     Prives prives() {

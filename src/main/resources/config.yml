@@ -45,6 +45,9 @@
 #   - les messages du jeu d'arrivée, de départ, d'expulsion et de mort sont coupés ;
 #   - un joueur caché (vanish) n'a pas d'annonce d'arrivée, ne peut pas être mentionné, et un message privé vers lui
 #     répond qu'il n'est pas en ligne ;
+#   - un pseudo cité dans un message est mis en avant chez le joueur cité (avec un son) et chez l'auteur (sans son) ;
+#   - la touche Tab du chat propose les mots-clés de mots-cles.yml que le joueur a le droit d'utiliser (« [item] »,
+#     « [money] »…), avec les pseudos, dans le chat et dans /mp et /r (section completion plus bas) ;
 #   - les autres plugins reçoivent quatre évènements (paquet org.Cry_Legende.sHChatControl.api) : ChatAvantEnvoiEvent
 #     (destinataires modifiables), ChatApresEnvoiEvent (texte brut), MessagePriveEvent et MentionEvent (annulables).
 #   - %shchatcontrol_couleur% donne la couleur du grade du joueur, la dernière couleur de son préfixe LuckPerms
@@ -75,6 +78,9 @@ mentions:
   # style et entend le son. Les autres lisent le message normal.
   actif: true
   style: "&e&l"
+  # true : l'auteur voit aussi, dans ce style et sans le son, les pseudos qu'il a cités et qui ont été mis en avant
+  # chez leur joueur (le pseudo d'un joueur caché reste en texte normal).
+  auteur-voit-ses-mentions: true
   son:
     # Nom d'un son du jeu. Vide ou none : aucun son.
     nom: block.note_block.pling
@@ -82,6 +88,14 @@ mentions:
     hauteur: 1.5
   # Longueur minimum d'un pseudo pour compter comme mention.
   longueur-minimum: 3
+
+completion:
+  # true : la touche Tab du chat propose les mots-clés de mots-cles.yml que le joueur a le droit d'utiliser (permission
+  # du mot-clé), en plus des pseudos. La liste est refaite à la connexion, au reload, à un changement de ses permissions
+  # et de monde. false : aucune complétion ajoutée.
+  actif: true
+  # false : le premier mot de chaque mot-clé seulement (« [item] »). true : tous ses mots (« [item] » et « [i] »).
+  tous-les-mots: false
 
 messages-prives:
   # Son joué à celui qui reçoit un message privé. Vide ou none : aucun son.

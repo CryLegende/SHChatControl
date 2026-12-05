@@ -11,6 +11,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 
+import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
@@ -97,7 +98,30 @@ final class Mentions implements Listener {
 
     /** Le message avec chaque occurrence entière du pseudo dans le style donné. */
     static Component mettreEnAvant(Component message, String pseudo, Style style) {
-        Pattern motif = Pattern.compile("(?<![A-Za-z0-9_])" + Pattern.quote(pseudo) + "(?![A-Za-z0-9_])", Pattern.CASE_INSENSITIVE);
+        return mettreEnAvant(message, List.of(pseudo), style);
+    }
+
+    /**
+     * Le message avec chaque occurrence entière de ces pseudos dans le style donné, en un seul passage. Le texte tapé est
+     * gardé tel quel (majuscules comprises) ; le préfixe d'un pseudo Bedrock (« .Pseudo ») est facultatif.
+     */
+    static Component mettreEnAvant(Component message, Collection<String> pseudos, Style style) {
+        StringBuilder noms = new StringBuilder();
+        for (String pseudo : pseudos) {
+            if (!noms.isEmpty()) {
+                noms.append('|');
+            }
+            int i = 0;
+            while (i < pseudo.length() && !mot(pseudo.charAt(i))) {
+                i++;
+            }
+            if (i == 0 || i == pseudo.length()) {
+                noms.append(Pattern.quote(pseudo));
+            } else {
+                noms.append("(?:").append(Pattern.quote(pseudo.substring(0, i))).append(")?").append(Pattern.quote(pseudo.substring(i)));
+            }
+        }
+        Pattern motif = Pattern.compile("(?<![A-Za-z0-9_])(?:" + noms + ")(?![A-Za-z0-9_])", Pattern.CASE_INSENSITIVE);
         return message.replaceText(TextReplacementConfig.builder().match(motif)
                 .replacement((resultat, bloc) -> Component.text(resultat.group(), style)).build());
     }

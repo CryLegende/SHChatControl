@@ -16,11 +16,13 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.function.Consumer;
 
 /**
  * Couleur du grade de chaque joueur : la dernière couleur de son préfixe LuckPerms. Calculée une fois puis gardée
  * jusqu'à ce que LuckPerms recalcule le joueur ou un groupe, que le joueur change de monde ou qu'il parte.
- * Lisible depuis n'importe quel fil. Seule classe qui touche à LuckPerms : sans lui elle n'est jamais chargée.
+ * Lisible depuis n'importe quel fil. Seule classe qui touche à LuckPerms : sans lui elle n'est jamais chargée. Elle
+ * prévient aussi le reste du plugin d'un recalcul (permissions comprises) : voir {@link #surRecalcul}.
  */
 final class CouleurGrade implements Listener {
 
@@ -30,16 +32,36 @@ final class CouleurGrade implements Listener {
     private final AtomicLong version = new AtomicLong();
     private final EventSubscription<UserDataRecalculateEvent> joueurs;
     private final EventSubscription<GroupDataRecalculateEvent> groupes;
+    private volatile Consumer<UUID> surJoueur;
+    private volatile Runnable surTous;
 
     CouleurGrade(SHChatControl plugin) {
         joueurs = luckPerms.getEventBus().subscribe(plugin, UserDataRecalculateEvent.class, e -> {
             version.incrementAndGet();
-            couleurs.remove(e.getUser().getUniqueId());
+            UUID id = e.getUser().getUniqueId();
+            couleurs.remove(id);
+            Consumer<UUID> a = surJoueur;
+            if (a != null) {
+                a.accept(id);
+            }
         });
         groupes = luckPerms.getEventBus().subscribe(plugin, GroupDataRecalculateEvent.class, e -> {
             version.incrementAndGet();
             couleurs.clear();
+            Runnable a = surTous;
+            if (a != null) {
+                a.run();
+            }
         });
+    }
+
+    /**
+     * Ce qui est lancé après un recalcul de LuckPerms, sur un fil de LuckPerms : pour un joueur (son identifiant), ou
+     * pour tous quand un groupe est recalculé.
+     */
+    void surRecalcul(Consumer<UUID> joueur, Runnable tous) {
+        surJoueur = joueur;
+        surTous = tous;
     }
 
     /** « &amp;c », « &amp;#rrggbb », « &amp;r », ou vide quand le préfixe n'a aucune couleur. */
@@ -70,6 +92,8 @@ final class CouleurGrade implements Listener {
     }
 
     void arreter() {
+        surJoueur = null;
+        surTous = null;
         joueurs.close();
         groupes.close();
         couleurs.clear();

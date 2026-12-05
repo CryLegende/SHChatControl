@@ -12,6 +12,9 @@
 #   survol:       lignes du survol ; une ligne dont une valeur manque est retirée.
 #   executer, suggerer, lien ou copier : le clic.
 #   permission:   seuls les joueurs qui l'ont voient leur mot remplacé. Absent : tous.
+#
+# La touche Tab du chat propose à chaque joueur les mots dont il a la permission (config.yml, section completion :
+# le premier mot de chaque mot-clé, ou tous).
 # ======================================================================== #
 
 reglages:

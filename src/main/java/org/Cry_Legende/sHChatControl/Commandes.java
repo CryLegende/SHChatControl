@@ -193,6 +193,13 @@ final class Commandes implements TabExecutor {
                             out.add(p.getName());
                         }
                     }
+                } else if (args.length > 1) {
+                    motsCles(s, debut, out);
+                }
+            }
+            case "r" -> {
+                if (args.length > 0) {
+                    motsCles(s, debut, out);
                 }
             }
             case "shchatcontrol" -> {
@@ -208,5 +215,12 @@ final class Commandes implements TabExecutor {
             }
         }
         return out;
+    }
+
+    /** Les mots-clés que le joueur peut écrire dans un message privé, quand ils y sont actifs. */
+    private void motsCles(CommandSender s, String debut, List<String> out) {
+        if (s instanceof Player p && s.hasPermission(PERM_MP) && plugin.motsCles().prives()) {
+            out.addAll(plugin.completions().commencant(p, debut));
+        }
     }
 }

@@ -9,7 +9,8 @@ import java.util.Map;
 /**
  * La ligne d'un message du chat, construite une fois par variante : chaque combinaison de permissions de lecteur de
  * chat.yml (vue staff, bouton [X]…) donne une variante partagée par tous les lecteurs qui l'ont. La personne
- * mentionnée reçoit sa propre variante, avec son pseudo mis en avant.
+ * mentionnée reçoit sa propre variante, avec son pseudo mis en avant, et l'auteur la sienne, avec les pseudos qu'il a
+ * mentionnés.
  */
 final class Ligne {
 
@@ -41,7 +42,7 @@ final class Ligne {
         return v;
     }
 
-    /** La variante d'un lecteur dont le message porte le pseudo mis en avant. */
+    /** La variante d'un lecteur dont le message porte des pseudos mis en avant. */
     Component variante(int masque, Component messageMention) {
         return construire(masque, messageMention);
     }
