@@ -73,10 +73,14 @@ Quatre évènements, appelés hors du fil principal (paquet `org.Cry_Legende.sHC
 Le plugin n'annule jamais un message normal de l'évènement de chat de Paper : un plugin qui l'écoute plus tard le voit
 passer.
 
+Un placeholder PlaceholderAPI, `%shchatcontrol_couleur%` : la couleur du grade du joueur, c'est-à-dire la dernière
+couleur de son préfixe LuckPerms (`&c`, `&#rrggbb`), pour colorer son pseudo ailleurs (ligne de chat, tablist, menus,
+titres). Elle est calculée une fois par joueur et gardée jusqu'à un changement dans LuckPerms ou de monde.
+
 ## Dépendances
 
-- Optionnelles : `PlaceholderAPI` (valeurs de la ligne de chat et de la fiche), `LiteBans` (messages privés refusés aux
-  joueurs muets)
+- Optionnelles : `PlaceholderAPI` (valeurs de la ligne de chat et de la fiche, `%shchatcontrol_couleur%`), `LiteBans`
+  (messages privés refusés aux joueurs muets), `LuckPerms` (couleur du grade de `%shchatcontrol_couleur%`)
 
 Le plugin se charge avant `Essentials` pour que `/msg`, `/r`, `/tell`… soient les siens.
 

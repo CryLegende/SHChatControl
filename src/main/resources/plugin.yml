@@ -4,10 +4,12 @@ main: org.Cry_Legende.sHChatControl.SHChatControl
 api-version: '1.21'
 author: Cry_Legende
 description: "Le chat du serveur : ligne de chat, messages privés, mentions, espion du staff, arrivées, règles de commandes et commandes mal tapées."
-# PlaceholderAPI : valeurs de la ligne de chat et de son survol. LiteBans : messages privés refusés aux joueurs muets.
+# PlaceholderAPI : valeurs de la ligne de chat et de son survol, %shchatcontrol_couleur%. LiteBans : messages privés
+# refusés aux joueurs muets. LuckPerms : couleur du grade donnée par %shchatcontrol_couleur%.
 softdepend:
   - PlaceholderAPI
   - LiteBans
+  - LuckPerms
 # Chargé avant Essentials pour que /msg, /r, /tell… soient ceux de ce plugin.
 loadbefore:
   - Essentials

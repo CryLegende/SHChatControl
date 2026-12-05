@@ -37,6 +37,8 @@ public final class SHChatControl extends JavaPlugin {
     private Muet muet;
     private MotsCles motsCles;
     private Apercu apercu;
+    private CouleurGrade couleurGrade;
+    private Runnable retirerPapi;
 
     @Override
     public void onEnable() {
@@ -58,6 +60,13 @@ public final class SHChatControl extends JavaPlugin {
         }
         PluginManager pm = getServer().getPluginManager();
         papi = pm.isPluginEnabled("PlaceholderAPI");
+        if (pm.isPluginEnabled("LuckPerms")) {
+            couleurGrade = new CouleurGrade(this);
+            pm.registerEvents(couleurGrade, this);
+        }
+        if (papi) {
+            retirerPapi = LienPapi.enregistrer(this, couleurGrade);
+        }
         muet = new Muet(getLogger(), pm.isPluginEnabled("LiteBans"));
         filChat = Executors.newSingleThreadExecutor(Thread.ofPlatform().name("SHChatControl chat").daemon().factory());
         filMp = Executors.newSingleThreadExecutor(Thread.ofPlatform().name("SHChatControl mp").daemon().factory());
@@ -104,6 +113,7 @@ public final class SHChatControl extends JavaPlugin {
                 + (motsCles.reglage().commandes().actif() ? ", [/commandes] cliquables." : ".")
                 + (reglages.corrections.actif() ? " Commandes ratées corrigées." : "")
                 + (papi ? "" : " PlaceholderAPI absent : placeholders non remplis.")
+                + (couleurGrade == null ? " LuckPerms absent : %shchatcontrol_couleur% reste vide." : "")
                 + (muet.actif() ? " Mutes lus dans LiteBans." : ""));
     }
 
@@ -111,6 +121,12 @@ public final class SHChatControl extends JavaPlugin {
     public void onDisable() {
         // Plus aucun message n'arrive aux fils avant leur arrêt : celui qui arrive entre-temps est envoyé par Paper
         org.bukkit.event.HandlerList.unregisterAll(this);
+        if (retirerPapi != null) {
+            retirerPapi.run();
+        }
+        if (couleurGrade != null) {
+            couleurGrade.arreter();
+        }
         if (retraits != null) {
             retraits.arreter();
             retraits.toutRetirer();

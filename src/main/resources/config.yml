@@ -47,6 +47,8 @@
 #     répond qu'il n'est pas en ligne ;
 #   - les autres plugins reçoivent quatre évènements (paquet org.Cry_Legende.sHChatControl.api) : ChatAvantEnvoiEvent
 #     (destinataires modifiables), ChatApresEnvoiEvent (texte brut), MessagePriveEvent et MentionEvent (annulables).
+#   - %shchatcontrol_couleur% donne la couleur du grade du joueur, la dernière couleur de son préfixe LuckPerms
+#     (« &c », « &#rrggbb ») : de quoi colorer son pseudo ailleurs (chat.yml, TAB, menus, titres).
 #
 # Un reload valide les cinq fichiers avant de les appliquer : si l'un est invalide, rien ne change et le message
 # donne le fichier et l'erreur. Les noms et alias des commandes demandent un redémarrage.

@@ -45,6 +45,69 @@ final class Couleurs {
         return l.style;
     }
 
+    /**
+     * La dernière couleur d'un texte à codes, écrite « &amp;c » ou « &amp;#rrggbb » (« &amp;r » quand un &amp;r la
+     * suit), vide s'il n'y en a aucune. Les styles (&amp;l, &amp;o…) ne comptent pas.
+     */
+    static String derniere(String texte) {
+        String couleur = "";
+        int n = texte.length();
+        for (int i = 0; i < n - 1; i++) {
+            char c = texte.charAt(i);
+            if (c == '<') {
+                if (i + 8 < n && texte.charAt(i + 1) == '#' && texte.charAt(i + 8) == '>' && hexa(texte, i + 2, 6, 1)) {
+                    couleur = "&#" + texte.substring(i + 2, i + 8).toLowerCase(java.util.Locale.ROOT);
+                    i += 8;
+                }
+                continue;
+            }
+            if (c != '&' && c != '§') {
+                continue;
+            }
+            char d = Character.toLowerCase(texte.charAt(i + 1));
+            if (d == '#' && i + 8 <= n && hexa(texte, i + 2, 6, 1)) {
+                couleur = "&#" + texte.substring(i + 2, i + 8).toLowerCase(java.util.Locale.ROOT);
+                i += 7;
+            } else if (d == 'x' && i + 14 <= n && hexa(texte, i + 3, 6, 2) && codes(texte, i + 2)) {
+                StringBuilder hexa = new StringBuilder("&#");
+                for (int k = 0; k < 6; k++) {
+                    hexa.append(Character.toLowerCase(texte.charAt(i + 3 + 2 * k)));
+                }
+                couleur = hexa.toString();
+                i += 13;
+            } else if (hexa(d) || d == 'r') {
+                couleur = "&" + d;
+                i++;
+            }
+        }
+        return couleur;
+    }
+
+    /** nombre chiffres hexadécimaux à partir de debut, un tous les pas caractères. */
+    private static boolean hexa(String s, int debut, int nombre, int pas) {
+        for (int k = 0; k < nombre; k++) {
+            if (!hexa(s.charAt(debut + k * pas))) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static boolean hexa(char c) {
+        return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F');
+    }
+
+    /** Les six « &amp; » (ou « § ») d'un code &amp;x&amp;r&amp;r&amp;g&amp;g&amp;b&amp;b, à partir de debut. */
+    private static boolean codes(String s, int debut) {
+        for (int k = 0; k < 6; k++) {
+            char c = s.charAt(debut + 2 * k);
+            if (c != '&' && c != '§') {
+                return false;
+            }
+        }
+        return true;
+    }
+
     /** Le texte sans aucun code, tel qu'il s'affiche. */
     static String sansCodes(String texte) {
         if (texte == null || texte.indexOf('&') < 0 && texte.indexOf('§') < 0 && texte.indexOf('<') < 0) {
