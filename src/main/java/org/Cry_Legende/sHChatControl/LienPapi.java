@@ -16,7 +16,7 @@ final class LienPapi {
         return PlaceholderAPI.setPlaceholders(joueur, texte);
     }
 
-    /** Déclare %shchatcontrol_couleur% ; rend de quoi le retirer à l'arrêt. couleurs est null sans LuckPerms. */
+    /** Déclare %shchatcontrol_couleur% et %shchatcontrol_espion% ; rend de quoi le retirer à l'arrêt. couleurs est null sans LuckPerms. */
     static Runnable enregistrer(SHChatControl plugin, CouleurGrade couleurs) {
         Extension extension = new Extension(plugin, couleurs);
         extension.register();
@@ -55,6 +55,11 @@ final class LienPapi {
 
         @Override
         public String onRequest(OfflinePlayer joueur, @NotNull String params) {
+            if (params.equalsIgnoreCase("espion")) {
+                Player membre = joueur == null ? null : joueur.getPlayer();
+                Espion espion = plugin.espion();
+                return membre != null && espion != null && espion.actif(membre) ? "oui" : "non";
+            }
             if (!params.equalsIgnoreCase("couleur")) {
                 return null;
             }

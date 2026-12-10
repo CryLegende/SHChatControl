@@ -62,6 +62,19 @@ final class Espion implements Listener {
         return out;
     }
 
+    /** Vrai si le joueur espionne : espion allumé et au moins une permission shchatcontrol.spy.&lt;type&gt;. */
+    boolean actif(Player p) {
+        if (coupes.contains(p.getUniqueId())) {
+            return false;
+        }
+        for (String type : new String[] {"pm", "sign", "anvil", "book"}) {
+            if (p.hasPermission("shchatcontrol.spy." + type)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** Coupe ou rallume l'espion ; vrai s'il est maintenant actif. Fil principal. */
     boolean basculer(Player p) {
         boolean coupe = !coupes.remove(p.getUniqueId());
