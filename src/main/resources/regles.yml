@@ -7,6 +7,7 @@
 #
 #   commandes:        les commandes, sans le « / », chacune avec tous ses alias. Une entrée de plusieurs mots
 #                     (« is go ») ne vise que la commande suivie de ces arguments.
+#   sauf-commandes:   les commandes que la règle laisse passer quand même (« is tc » passe, le reste de /is non).
 #   mondes:           les mondes où la règle s'applique. Absent : partout.
 #   sauf-permission:  qui a cette permission passe.
 #   message:          lignes envoyées au joueur (codes &, [/commande] cliquable). Une ligne vide saute une ligne.

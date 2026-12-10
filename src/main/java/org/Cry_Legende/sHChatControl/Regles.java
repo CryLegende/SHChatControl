@@ -38,7 +38,7 @@ final class Regles implements Listener {
         }
         Player p = e.getPlayer();
         for (Reglages.Regle regle : r.regles) {
-            if (!correspond(regle, mots)) {
+            if (!regle.vise(mots)) {
                 continue;
             }
             if (regle.mondes() != null && !regle.mondes().contains(p.getWorld().getName().toLowerCase(Locale.ROOT))) {
@@ -53,22 +53,5 @@ final class Regles implements Listener {
             }
             return;
         }
-    }
-
-    /** Une entrée « is go » correspond à « /is go … » ; une entrée d'un mot à la commande seule ou suivie d'arguments. */
-    private static boolean correspond(Reglages.Regle regle, String[] mots) {
-        for (String[] entree : regle.commandes()) {
-            if (entree.length > mots.length) {
-                continue;
-            }
-            boolean ok = true;
-            for (int i = 0; i < entree.length && ok; i++) {
-                ok = entree[i].equals(mots[i]);
-            }
-            if (ok) {
-                return true;
-            }
-        }
-        return false;
     }
 }

@@ -43,8 +43,35 @@ final class Reglages {
         }
     }
 
-    /** Une règle de commande : la première qui correspond bloque la commande. */
-    record Regle(String nom, List<String[]> commandes, Set<String> mondes, String sautPermission, List<String> message) {
+    /**
+     * Une règle de commande : la première qui correspond bloque la commande.
+     *
+     * @param exceptions commandes que la règle laisse passer, même si « commandes » les vise
+     */
+    record Regle(String nom, List<String[]> commandes, List<String[]> exceptions, Set<String> mondes, String sautPermission,
+                 List<String> message) {
+
+        /** La règle refuse cette commande (mots en minuscules, sans « / » ni « plugin: »). */
+        boolean vise(String[] mots) {
+            return correspond(commandes, mots) && !correspond(exceptions, mots);
+        }
+
+        /** Une entrée « is go » correspond à « /is go … » ; une entrée d'un mot à la commande seule ou suivie d'arguments. */
+        private static boolean correspond(List<String[]> entrees, String[] mots) {
+            for (String[] entree : entrees) {
+                if (entree.length > mots.length) {
+                    continue;
+                }
+                boolean ok = true;
+                for (int i = 0; i < entree.length && ok; i++) {
+                    ok = entree[i].equals(mots[i]);
+                }
+                if (ok) {
+                    return true;
+                }
+            }
+            return false;
+        }
     }
 
     /** Section commandes-ratees de config.yml. */
@@ -259,16 +286,7 @@ final class Reglages {
                 if (r == null) {
                     throw new IllegalArgumentException("regles.yml : la règle « " + nom + " » n'est pas une section");
                 }
-                List<String[]> commandes = new ArrayList<>();
-                for (String cmd : vide(liste(r, "commandes"))) {
-                    String t = cmd.strip().toLowerCase(Locale.ROOT);
-                    if (t.startsWith("/")) {
-                        t = t.substring(1);
-                    }
-                    if (!t.isEmpty()) {
-                        commandes.add(t.split("\\s+"));
-                    }
-                }
+                List<String[]> commandes = commandes(r, "commandes");
                 if (commandes.isEmpty()) {
                     throw new IllegalArgumentException("regles.yml : la règle « " + nom + " » n'a aucune commande");
                 }
@@ -280,7 +298,7 @@ final class Reglages {
                         mondes.add(m.toLowerCase(Locale.ROOT));
                     }
                 }
-                rs.add(new Regle(nom, List.copyOf(commandes), mondes == null ? null : Set.copyOf(mondes),
+                rs.add(new Regle(nom, commandes, commandes(r, "sauf-commandes"), mondes == null ? null : Set.copyOf(mondes),
                         r.getString("sauf-permission", ""), vide(liste(r, "message"))));
             }
         }
@@ -324,6 +342,21 @@ final class Reglages {
         }
         return Sound.sound().type(Key.key(nom.toLowerCase(Locale.ROOT))).source(Sound.Source.MASTER)
                 .volume((float) s.getDouble("volume", 1.0)).pitch((float) s.getDouble("hauteur", 1.0)).seed(0L).build();
+    }
+
+    /** Les commandes d'une règle, découpées en mots. */
+    private static List<String[]> commandes(ConfigurationSection r, String cle) {
+        List<String[]> commandes = new ArrayList<>();
+        for (String cmd : vide(liste(r, cle))) {
+            String t = cmd.strip().toLowerCase(Locale.ROOT);
+            if (t.startsWith("/")) {
+                t = t.substring(1);
+            }
+            if (!t.isEmpty()) {
+                commandes.add(t.split("\\s+"));
+            }
+        }
+        return List.copyOf(commandes);
     }
 
     /** Une liste de la config, écrite en liste ou en une seule valeur ; null si la clé est absente. */
