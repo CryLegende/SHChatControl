@@ -114,6 +114,20 @@ commandes-ratees:
   separateur: "&f, "
   dernier-separateur: " &fou "
 
+clearchat:
+  # Commande refusée faute de permission (nettoyage général, puis nettoyage d'un joueur).
+  refus: "&7&l« &f&lSH &8&l» &fCommande inconnue, essayez autre chose."
+  refus-autre: "&7&l« &f&lSH &8&l» &fCommande inconnue, essayez autre chose."
+  usage: "&7&l« &e&lSH &8&l» &7Tapez &e/clearchat &7[&eself&7|&ejoueur&7]"
+  introuvable: "&7&l« &c&lSH &8&l» &fJoueur non trouvé."
+  # {joueur} : qui a nettoyé le chat. Annonce à tout le serveur après un nettoyage général.
+  general: "&7&l« &d&lSH &8&l» &fLe chat a été nettoyé par &d{joueur}"
+  soi: "&7&l« &a&lSH &8&l» &fVous avez nettoyé votre chat."
+  # {joueur} : qui a nettoyé le chat du joueur visé.
+  cible: "&7&l« &d&lSH &8&l» &fVotre chat a été nettoyé par &d{joueur}"
+  # {cible} : le joueur dont le chat a été nettoyé.
+  autre: "&7&l« &a&lSH &8&l» &fVous avez nettoyé le chat de &a{cible}"
+
 admin:
   # {commandes}
   usage: "&7&l« &e&lSH &8&l» &7Tapez &e/shchatcontrol <{commandes}>&7."

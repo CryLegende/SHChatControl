@@ -34,6 +34,7 @@ Tout ce que les joueurs lisent et écrivent dans le chat :
 - **les couleurs** : les codes `&` tapés par un joueur restent du texte, sauf pour qui a `shchatcontrol.couleurs` ;
 - **l'espion du staff**, par permission : messages privés, pancartes posées, objets renommés à l'enclume, livres signés
   (lisibles d'un clic) ; `/spy` le coupe ou le rallume ;
+- **le nettoyage du chat** : `/clearchat` pousse l'ancien chat hors de l'écran (lignes vides) pour tout le monde sauf `shchatcontrol.clearchat.bypass`, pour un joueur (`/clearchat <joueur>`) ou pour soi (`/clearchat self`, sans permission) ; avec SHNetwork (absent aujourd'hui), le nettoyage général atteint tout le réseau (`clearchat.reseau`) ;
 - **les arrivées** annoncées dans le chat (rien pour un joueur caché), les messages de départ, d'expulsion et de mort du
   jeu coupés, un joueur tué par un autre annoncé dans la barre d'action de tous ;
 - **les règles de commandes** de `regles.yml` : des commandes refusées avec un message, par monde et par permission,
@@ -84,7 +85,7 @@ titres). Elle est calculée une fois par joueur et gardée jusqu'à un changemen
 ## Dépendances
 
 - Optionnelles : `PlaceholderAPI` (valeurs de la ligne de chat et de la fiche, `%shchatcontrol_couleur%`), `LiteBans`
-  (messages privés refusés aux joueurs muets), `LuckPerms` (couleur du grade de `%shchatcontrol_couleur%`)
+  (messages privés refusés aux joueurs muets), `LuckPerms` (couleur du grade de `%shchatcontrol_couleur%`), `SHNetwork` (`/clearchat` sur tout le réseau)
 
 Le plugin se charge avant `Essentials` pour que `/msg`, `/r`, `/tell`… soient les siens.
 
@@ -96,6 +97,9 @@ Le plugin se charge avant `Essentials` pour que `/msg`, `/r`, `/tell`… soient 
 | `/mp <joueur>` | mêmes alias | Parler en privé à ce joueur dans le chat, ou revenir au chat public. | `shchatcontrol.mp` |
 | `/r <message>` | `/reply`, `/rep`, `/repondre` | Répondre au dernier message privé, reçu ou envoyé. | `shchatcontrol.mp` |
 | `/spy` | — | Couper ou rallumer l'espion. | `shchatcontrol.spy` |
+| `/clearchat` | `/cc` | Nettoyer le chat de tous les joueurs (sauf `shchatcontrol.clearchat.bypass`) et l'annoncer. | `shchatcontrol.clearchat` |
+| `/clearchat <joueur>` | `/cc` | Nettoyer le chat d'un joueur et le prévenir. | `shchatcontrol.clearchat.other` |
+| `/clearchat self` | `/cc` | Nettoyer son propre chat. | aucune |
 | `/shchatcontrol reload` | — | Recharger les cinq fichiers. | `shchatcontrol.admin.reload` |
 | `/shchatcontrol remove <id>` | — | Retirer un message du chat de tous (le bouton [X]). | `shchatcontrol.admin.remove` |
 | `/shchatcontrol objet <id>` | — | Ouvrir l'aperçu d'un objet montré dans le chat (lancée par le clic sur un `[item]`). | `shchatcontrol.objet` |
@@ -111,6 +115,9 @@ Le plugin se charge avant `Essentials` pour que `/msg`, `/r`, `/tell`… soient 
 | `shchatcontrol.vip` | Ses messages s'écrivent en blanc dans le chat (grades VIP). | `op` |
 | `shchatcontrol.sansgrade` | Voit les messages des joueurs sans grade dans leur couleur à part. | `op` |
 | `shchatcontrol.spy` | `/spy` pour couper ou rallumer l'espion. | `op` |
+| `shchatcontrol.clearchat` | `/clearchat` : nettoyage général du chat. | `op` |
+| `shchatcontrol.clearchat.bypass` | Son chat est épargné par le nettoyage général. | `op` |
+| `shchatcontrol.clearchat.other` | `/clearchat <joueur>`. | `op` |
 | `shchatcontrol.spy.pm` | Espionne les messages privés. | `op` |
 | `shchatcontrol.spy.sign` | Espionne les pancartes posées. | `op` |
 | `shchatcontrol.spy.anvil` | Espionne les objets renommés à l'enclume. | `op` |

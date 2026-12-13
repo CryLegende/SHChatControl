@@ -20,6 +20,10 @@
 #   /r <message>               Répond au dernier joueur qui vous a écrit ou à qui vous avez écrit (alias : /reply,
 #                              /rep, /repondre).
 #   /spy                       Coupe ou rallume l'espion (gardé d'une connexion à l'autre).
+#   /clearchat                 Nettoie le chat de tous les joueurs (sauf ceux qui ont clearchat.bypass) et l'annonce
+#                              (alias : /cc).
+#   /clearchat self            Nettoie son propre chat (aucune permission : tous les joueurs).
+#   /clearchat <joueur>        Nettoie le chat d'un joueur et le prévient.
 #   /shchatcontrol reload      Recharge les cinq fichiers.
 #   /shchatcontrol remove <id> Retire un message du chat de tous ceux qui l'ont reçu (le bouton [X] du chat).
 #   /shchatcontrol objet <id>  Ouvre l'aperçu d'un objet montré dans le chat (lancée par le clic sur un [item]).
@@ -34,6 +38,9 @@
 #   shchatcontrol.spy          /spy.
 #   shchatcontrol.spy.pm, .sign, .anvil, .book   Espionne les messages privés, les pancartes posées, les objets
 #                              renommés à l'enclume, les livres signés (et peut les lire en cliquant).
+#   shchatcontrol.clearchat    /clearchat (nettoyage général).
+#   shchatcontrol.clearchat.bypass   Chat épargné par le nettoyage général.
+#   shchatcontrol.clearchat.other    /clearchat <joueur>.
 #   shchatcontrol.admin        Toutes les sous-commandes de /shchatcontrol.
 #   shchatcontrol.admin.reload, shchatcontrol.admin.remove   Une par sous-commande ; remove montre aussi le bouton
 #                              [X] (partie de chat.yml qui la demande).
@@ -186,6 +193,14 @@ commandes-ratees:
       - "!"
     # Lettres minimum de la commande après le signe : « :p », « :D » ou « :v » restent des smileys.
     longueur-minimum: 3
+
+clearchat:
+  # Nombre de lignes vides envoyées pour pousser les anciens messages hors du chat (le chat du jeu en garde 100).
+  lignes-vides: 100
+  # Avec SHNetwork (absent des serveurs d'aujourd'hui), le nettoyage général atteint les joueurs de tous les serveurs du
+  # réseau et /clearchat <joueur> trouve un joueur connecté ailleurs. Sans SHNetwork, ou à false, seuls les joueurs de ce
+  # serveur sont atteints. Se lit au démarrage.
+  reseau: true
 
 formats:
   # Séparateur des milliers de {nombre:…} : « 1 500 ».

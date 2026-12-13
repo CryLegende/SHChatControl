@@ -3,11 +3,13 @@ version: '${project.version}'
 main: org.Cry_Legende.sHChatControl.SHChatControl
 api-version: '1.21'
 author: Cry_Legende
-description: "Le chat du serveur : ligne de chat, messages privés, mentions, espion du staff, arrivées, règles de commandes et commandes mal tapées."
+description: "Le chat du serveur : ligne de chat, messages privés, mentions, espion du staff, arrivées, règles de commandes, commandes mal tapées et nettoyage du chat (/clearchat)."
 # PlaceholderAPI : valeurs de la ligne de chat et de son survol, %shchatcontrol_couleur%. LiteBans : messages privés
-# refusés aux joueurs muets. LuckPerms : couleur du grade donnée par %shchatcontrol_couleur%.
+# refusés aux joueurs muets. LuckPerms : couleur du grade donnée par %shchatcontrol_couleur%. SHNetwork : /clearchat
+# atteint les autres serveurs du réseau (clearchat.reseau).
 softdepend:
   - PlaceholderAPI
+  - SHNetwork
   - LiteBans
   - LuckPerms
 # Chargé avant Essentials pour que /msg, /r, /tell… soient ceux de ce plugin.
@@ -39,6 +41,11 @@ commands:
   spy:
     description: Activer ou couper l'espion du staff.
     usage: /<command>
+  clearchat:
+    description: Nettoyer le chat de tout le monde, d'un joueur (/clearchat <joueur>) ou le sien (/clearchat self).
+    usage: /<command> [self|joueur]
+    aliases:
+      - cc
   shchatcontrol:
     description: Administration de SHChatControl.
     usage: /<command> <reload|remove>
@@ -76,6 +83,15 @@ permissions:
     default: op
   shchatcontrol.spy.book:
     description: Espionne les livres signés et peut les lire.
+    default: op
+  shchatcontrol.clearchat:
+    description: Nettoyer le chat de tout le monde avec /clearchat.
+    default: op
+  shchatcontrol.clearchat.bypass:
+    description: Son chat est épargné par le nettoyage général.
+    default: op
+  shchatcontrol.clearchat.other:
+    description: Nettoyer le chat d'un joueur avec /clearchat <joueur>.
     default: op
   shchatcontrol.admin:
     description: Toutes les sous-commandes de /shchatcontrol.

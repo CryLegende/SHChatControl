@@ -93,6 +93,9 @@ final class Reglages {
     final int mentionLongueurMin;
     final boolean mentionVueParAuteur;
 
+    final int clearchatLignes;
+    final boolean clearchatReseau;
+
     final boolean completion;
     final boolean completionTousLesMots;
 
@@ -149,6 +152,9 @@ final class Reglages {
         sonMention = son(config.getConfigurationSection("mentions.son"));
         mentionLongueurMin = Math.max(1, config.getInt("mentions.longueur-minimum", 3));
         mentionVueParAuteur = config.getBoolean("mentions.auteur-voit-ses-mentions", true);
+
+        clearchatLignes = Math.max(1, Math.min(500, config.getInt("clearchat.lignes-vides", 100)));
+        clearchatReseau = config.getBoolean("clearchat.reseau", true);
 
         completion = config.getBoolean("completion.actif", true);
         completionTousLesMots = config.getBoolean("completion.tous-les-mots", false);

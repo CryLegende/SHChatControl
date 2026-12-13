@@ -6,7 +6,7 @@
 
     <groupId>org.Cry_Legende</groupId>
     <artifactId>SHChatControl</artifactId>
-    <version>1.4.2</version>
+    <version>1.5.0</version>
     <packaging>jar</packaging>
 
     <name>SHChatControl</name>
@@ -80,6 +80,13 @@
             <groupId>net.luckperms</groupId>
             <artifactId>api</artifactId>
             <version>5.4</version>
+            <scope>provided</scope>
+        </dependency>
+        <!-- Facultatif (softdepend), lu par la seule classe LienShNetwork : /clearchat atteint le réseau -->
+        <dependency>
+            <groupId>org.Cry_Legende</groupId>
+            <artifactId>SHNetwork</artifactId>
+            <version>1.0</version>
             <scope>provided</scope>
         </dependency>
         <!-- Fourni par le serveur : l'historique de chat de chaque joueur est un gestionnaire de sa connexion -->

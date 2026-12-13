@@ -39,6 +39,7 @@ public final class SHChatControl extends JavaPlugin {
     private Apercu apercu;
     private CouleurGrade couleurGrade;
     private Completions completions;
+    private Nettoyage nettoyage;
     private Runnable retirerPapi;
 
     @Override
@@ -104,8 +105,10 @@ public final class SHChatControl extends JavaPlugin {
             couleurGrade.surRecalcul(completions::apresRecalcul, completions::apresRecalculGroupe);
         }
 
+        nettoyage = new Nettoyage(this);
+        nettoyage.brancher();
         Commandes commandes = new Commandes(this);
-        for (String nom : List.of("mp", "r", "spy", "shchatcontrol")) {
+        for (String nom : List.of("mp", "r", "spy", "clearchat", "shchatcontrol")) {
             PluginCommand c = Objects.requireNonNull(getCommand(nom));
             c.setExecutor(commandes);
             c.setTabCompleter(commandes);
@@ -193,6 +196,10 @@ public final class SHChatControl extends JavaPlugin {
 
     Mentions mentions() {
         return mentions;
+    }
+
+    Nettoyage nettoyage() {
+        return nettoyage;
     }
 
     Completions completions() {

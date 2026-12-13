@@ -30,6 +30,7 @@ final class Commandes implements TabExecutor {
             case "mp" -> mp(s, args);
             case "r" -> reponse(s, args);
             case "spy" -> espion(s);
+            case "clearchat" -> plugin.nettoyage().commande(s, args);
             default -> admin(s, args);
         }
         return true;
@@ -200,6 +201,11 @@ final class Commandes implements TabExecutor {
             case "r" -> {
                 if (args.length > 0) {
                     motsCles(s, debut, out);
+                }
+            }
+            case "clearchat" -> {
+                if (args.length == 1) {
+                    out.addAll(plugin.nettoyage().completer(s, debut));
                 }
             }
             case "shchatcontrol" -> {
