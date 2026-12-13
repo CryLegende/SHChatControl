@@ -9,13 +9,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.logging.Level;
 
 /**
  * /clearchat : pousse l'ancien chat hors de l'écran avec des lignes vides, pour tout le monde (sauf la permission
- * shchatcontrol.clearchat.bypass), pour un joueur ou pour soi. Avec SHNetwork et {@code clearchat.reseau}, le
- * nettoyage général atteint aussi les autres serveurs du réseau et un joueur d'un autre serveur peut être visé ;
- * sans lui, seuls les joueurs de ce serveur sont atteints.
+ * shchatcontrol.clearchat.bypass), pour un joueur ou pour soi.
  */
 final class Nettoyage {
 
@@ -23,44 +20,10 @@ final class Nettoyage {
     static final String PERM_BYPASS = "shchatcontrol.clearchat.bypass";
     static final String PERM_AUTRE = "shchatcontrol.clearchat.other";
 
-    /** Ce que le nettoyage demande au réseau. Seule {@link LienShNetwork} connaît SHNetwork. */
-    interface ReseauClear {
-
-        /** Joueur d'un autre serveur du réseau (identifiant et pseudo), ou null. */
-        Distant trouver(String pseudo);
-
-        void nettoyerTous(String par);
-
-        void nettoyerJoueur(java.util.UUID joueur, String par);
-
-        record Distant(java.util.UUID uuid, String pseudo) {
-        }
-    }
-
     private final SHChatControl plugin;
-    private ReseauClear reseau;
 
     Nettoyage(SHChatControl plugin) {
         this.plugin = plugin;
-    }
-
-    /** Branche le réseau si SHNetwork est là et que {@code clearchat.reseau} est vrai ; sinon le nettoyage reste local. */
-    void brancher() {
-        if (!plugin.reglages().clearchatReseau || !Bukkit.getPluginManager().isPluginEnabled("SHNetwork")) {
-            return;
-        }
-        try {
-            reseau = LienShNetwork.ouvrir(this::nettoyerTous, (uuid, par) -> {
-                Player cible = Bukkit.getPlayer(uuid);
-                if (cible != null) {
-                    nettoyerCible(cible, par);
-                }
-            });
-            plugin.getLogger().info("SHNetwork détecté : /clearchat nettoie le chat de tout le réseau.");
-        } catch (RuntimeException | LinkageError e) {
-            reseau = null;
-            plugin.getLogger().log(Level.WARNING, "SHNetwork présent mais inutilisable, /clearchat reste local à ce serveur : " + e);
-        }
     }
 
     void commande(CommandSender s, String[] args) {
@@ -71,9 +34,6 @@ final class Nettoyage {
                 return;
             }
             nettoyerTous(s.getName());
-            if (reseau != null) {
-                reseau.nettoyerTous(s.getName());
-            }
             return;
         }
         if (args.length > 1) {
@@ -94,14 +54,6 @@ final class Nettoyage {
             return;
         }
         Player cible = Bukkit.getPlayerExact(args[0]);
-        if (cible == null && reseau != null) {
-            ReseauClear.Distant distant = reseau.trouver(args[0]);
-            if (distant != null) {
-                reseau.nettoyerJoueur(distant.uuid(), s.getName());
-                t.envoyer(s, "clearchat.autre", "cible", distant.pseudo());
-                return;
-            }
-        }
         if (cible == null) {
             cible = Bukkit.getPlayer(args[0]);
         }

@@ -197,10 +197,6 @@ commandes-ratees:
 clearchat:
   # Nombre de lignes vides envoyées pour pousser les anciens messages hors du chat (le chat du jeu en garde 100).
   lignes-vides: 100
-  # Avec SHNetwork (absent des serveurs d'aujourd'hui), le nettoyage général atteint les joueurs de tous les serveurs du
-  # réseau et /clearchat <joueur> trouve un joueur connecté ailleurs. Sans SHNetwork, ou à false, seuls les joueurs de ce
-  # serveur sont atteints. Se lit au démarrage.
-  reseau: true
 
 formats:
   # Séparateur des milliers de {nombre:…} : « 1 500 ».

@@ -106,7 +106,6 @@ public final class SHChatControl extends JavaPlugin {
         }
 
         nettoyage = new Nettoyage(this);
-        nettoyage.brancher();
         Commandes commandes = new Commandes(this);
         for (String nom : List.of("mp", "r", "spy", "clearchat", "shchatcontrol")) {
             PluginCommand c = Objects.requireNonNull(getCommand(nom));

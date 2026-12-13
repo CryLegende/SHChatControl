@@ -46,14 +46,20 @@ final class Reglages {
     /**
      * Une règle de commande : la première qui correspond bloque la commande.
      *
-     * @param exceptions commandes que la règle laisse passer, même si « commandes » les vise
+     * @param exceptions commandes que la règle laisse passer, même si « commandes » ou « espaces » les vise
+     * @param espaces    espaces de noms refusés en bloc : « bukkit » refuse /bukkit:plugins et toute autre forme
+     *                   /bukkit:commande (minuscules, sans les deux-points)
      */
-    record Regle(String nom, List<String[]> commandes, List<String[]> exceptions, Set<String> mondes, String sautPermission,
-                 List<String> message) {
+    record Regle(String nom, List<String[]> commandes, List<String[]> exceptions, Set<String> espaces, Set<String> mondes,
+                 String sautPermission, List<String> message) {
 
-        /** La règle refuse cette commande (mots en minuscules, sans « / » ni « plugin: »). */
-        boolean vise(String[] mots) {
-            return correspond(commandes, mots) && !correspond(exceptions, mots);
+        /**
+         * La règle refuse cette commande : mots en minuscules, sans « / » ni « plugin: », et l'espace de noms tapé
+         * (null si la commande est écrite sans).
+         */
+        boolean vise(String[] mots, String espace) {
+            boolean vise = correspond(commandes, mots) || espace != null && espaces.contains(espace);
+            return vise && !correspond(exceptions, mots);
         }
 
         /** Une entrée « is go » correspond à « /is go … » ; une entrée d'un mot à la commande seule ou suivie d'arguments. */
@@ -94,7 +100,6 @@ final class Reglages {
     final boolean mentionVueParAuteur;
 
     final int clearchatLignes;
-    final boolean clearchatReseau;
 
     final boolean completion;
     final boolean completionTousLesMots;
@@ -154,7 +159,6 @@ final class Reglages {
         mentionVueParAuteur = config.getBoolean("mentions.auteur-voit-ses-mentions", true);
 
         clearchatLignes = Math.max(1, Math.min(500, config.getInt("clearchat.lignes-vides", 100)));
-        clearchatReseau = config.getBoolean("clearchat.reseau", true);
 
         completion = config.getBoolean("completion.actif", true);
         completionTousLesMots = config.getBoolean("completion.tous-les-mots", false);
@@ -293,8 +297,18 @@ final class Reglages {
                     throw new IllegalArgumentException("regles.yml : la règle « " + nom + " » n'est pas une section");
                 }
                 List<String[]> commandes = commandes(r, "commandes");
-                if (commandes.isEmpty()) {
-                    throw new IllegalArgumentException("regles.yml : la règle « " + nom + " » n'a aucune commande");
+                Set<String> espaces = new HashSet<>();
+                for (String e : vide(liste(r, "espaces-de-noms"))) {
+                    String t = e.strip().toLowerCase(Locale.ROOT);
+                    if (t.endsWith(":")) {
+                        t = t.substring(0, t.length() - 1);
+                    }
+                    if (!t.isEmpty()) {
+                        espaces.add(t);
+                    }
+                }
+                if (commandes.isEmpty() && espaces.isEmpty()) {
+                    throw new IllegalArgumentException("regles.yml : la règle « " + nom + " » n'a aucune commande ni espace de noms");
                 }
                 Set<String> mondes = null;
                 List<String> listeMondes = liste(r, "mondes");
@@ -304,7 +318,7 @@ final class Reglages {
                         mondes.add(m.toLowerCase(Locale.ROOT));
                     }
                 }
-                rs.add(new Regle(nom, commandes, commandes(r, "sauf-commandes"), mondes == null ? null : Set.copyOf(mondes),
+                rs.add(new Regle(nom, commandes, commandes(r, "sauf-commandes"), Set.copyOf(espaces), mondes == null ? null : Set.copyOf(mondes),
                         r.getString("sauf-permission", ""), vide(liste(r, "message"))));
             }
         }

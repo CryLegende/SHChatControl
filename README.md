@@ -34,11 +34,14 @@ Tout ce que les joueurs lisent et écrivent dans le chat :
 - **les couleurs** : les codes `&` tapés par un joueur restent du texte, sauf pour qui a `shchatcontrol.couleurs` ;
 - **l'espion du staff**, par permission : messages privés, pancartes posées, objets renommés à l'enclume, livres signés
   (lisibles d'un clic) ; `/spy` le coupe ou le rallume ;
-- **le nettoyage du chat** : `/clearchat` pousse l'ancien chat hors de l'écran (lignes vides) pour tout le monde sauf `shchatcontrol.clearchat.bypass`, pour un joueur (`/clearchat <joueur>`) ou pour soi (`/clearchat self`, sans permission) ; avec SHNetwork (absent aujourd'hui), le nettoyage général atteint tout le réseau (`clearchat.reseau`) ;
+- **le nettoyage du chat** : `/clearchat` pousse l'ancien chat hors de l'écran (lignes vides) pour tout le monde sauf `shchatcontrol.clearchat.bypass`, pour un joueur (`/clearchat <joueur>`) ou pour soi (`/clearchat self`, sans permission) ;
 - **les arrivées** annoncées dans le chat (rien pour un joueur caché), les messages de départ, d'expulsion et de mort du
   jeu coupés, un joueur tué par un autre annoncé dans la barre d'action de tous ;
 - **les règles de commandes** de `regles.yml` : des commandes refusées avec un message, par monde et par permission,
-  « /plugin:commande » et boutons de menu compris ;
+  « /plugin:commande » et boutons de menu compris. Une règle peut aussi refuser en bloc tout un espace de noms
+  (`espaces-de-noms: [bukkit, minecraft]` refuse `/bukkit:plugins`, `/minecraft:me`… quelle que soit la commande), avec
+  des exceptions (`sauf-commandes`) : c'est ce qui remplace le blocage des préfixes `bukkit:`, `minecraft:` et
+  `essentials:` (hors `/essentials:kit`), pour qui n'a pas `shchatcontrol.espaces.bypass` ;
 - **les commandes mal tapées**, sans que le joueur s'en aperçoive : « /SHOP », « / shop », « /spawn, » ou « //shop » sont
   relancées sous leur bonne forme ; une faute de frappe (« /sho », « /sapwn ») est corrigée parmi les commandes que le
   joueur voit avec Tab, lancée quand une seule correspond, sinon proposée à la place de « Commande inconnue » ;
@@ -85,7 +88,7 @@ titres). Elle est calculée une fois par joueur et gardée jusqu'à un changemen
 ## Dépendances
 
 - Optionnelles : `PlaceholderAPI` (valeurs de la ligne de chat et de la fiche, `%shchatcontrol_couleur%`), `LiteBans`
-  (messages privés refusés aux joueurs muets), `LuckPerms` (couleur du grade de `%shchatcontrol_couleur%`), `SHNetwork` (`/clearchat` sur tout le réseau)
+  (messages privés refusés aux joueurs muets), `LuckPerms` (couleur du grade de `%shchatcontrol_couleur%`)
 
 Le plugin se charge avant `Essentials` pour que `/msg`, `/r`, `/tell`… soient les siens.
 

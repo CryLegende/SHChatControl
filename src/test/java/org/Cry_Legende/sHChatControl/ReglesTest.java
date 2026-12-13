@@ -20,13 +20,25 @@ class ReglesTest {
 
     @Test
     void uneExceptionPasseEtLeResteEstRefuse() {
-        Reglages.Regle r = new Reglages.Regle("revent", entrees("is", "warp"), entrees("is tc", "is teamchat"), null, "", List.of());
-        assertFalse(r.vise("is tc".split(" ")));
-        assertFalse(r.vise("is teamchat salut".split(" ")));
-        assertTrue(r.vise("is".split(" ")));
-        assertTrue(r.vise("is go".split(" ")));
-        assertTrue(r.vise("is tcx".split(" ")));
-        assertTrue(r.vise("warp tc".split(" ")));
-        assertFalse(r.vise("msg Bob".split(" ")));
+        Reglages.Regle r = new Reglages.Regle("revent", entrees("is", "warp"), entrees("is tc", "is teamchat"), java.util.Set.of(), null, "", List.of());
+        assertFalse(r.vise("is tc".split(" "), null));
+        assertFalse(r.vise("is teamchat salut".split(" "), null));
+        assertTrue(r.vise("is".split(" "), null));
+        assertTrue(r.vise("is go".split(" "), null));
+        assertTrue(r.vise("is tcx".split(" "), null));
+        assertTrue(r.vise("warp tc".split(" "), null));
+        assertFalse(r.vise("msg Bob".split(" "), null));
+    }
+
+    @Test
+    void unEspaceDeNomsEstRefuseEnBlocSaufLesExceptions() {
+        Reglages.Regle r = new Reglages.Regle("essentials", entrees(), entrees("kit", "kits", "ekit", "ekits"),
+                java.util.Set.of("essentials"), null, "", List.of());
+        assertTrue(r.vise("back".split(" "), "essentials"));
+        assertTrue(r.vise("".split(" "), "essentials"));
+        assertFalse(r.vise("kit".split(" "), "essentials"));
+        assertFalse(r.vise("ekits".split(" "), "essentials"));
+        assertFalse(r.vise("back".split(" "), null));
+        assertFalse(r.vise("back".split(" "), "bukkit"));
     }
 }

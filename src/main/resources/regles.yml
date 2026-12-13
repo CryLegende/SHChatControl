@@ -7,7 +7,11 @@
 #
 #   commandes:        les commandes, sans le « / », chacune avec tous ses alias. Une entrée de plusieurs mots
 #                     (« is go ») ne vise que la commande suivie de ces arguments.
-#   sauf-commandes:   les commandes que la règle laisse passer quand même (« is tc » passe, le reste de /is non).
+#   espaces-de-noms:  des espaces de noms refusés en bloc : « bukkit » refuse /bukkit:plugins et toute autre commande
+#                     écrite /bukkit:…, quelle que soit la commande. Une règle a des commandes, des espaces de noms,
+#                     ou les deux.
+#   sauf-commandes:   les commandes que la règle laisse passer quand même (« is tc » passe, le reste de /is non ;
+#                     « kit » passe aussi sous /essentials:kit).
 #   mondes:           les mondes où la règle s'applique. Absent : partout.
 #   sauf-permission:  qui a cette permission passe.
 #   message:          lignes envoyées au joueur (codes &, [/commande] cliquable). Une ligne vide saute une ligne.
