@@ -40,8 +40,8 @@ Tout ce que les joueurs lisent et écrivent dans le chat :
 - **les règles de commandes** de `regles.yml` : des commandes refusées avec un message, par monde et par permission,
   « /plugin:commande » et boutons de menu compris. Une règle peut aussi refuser en bloc tout un espace de noms
   (`espaces-de-noms: [bukkit, minecraft]` refuse `/bukkit:plugins`, `/minecraft:me`… quelle que soit la commande), avec
-  des exceptions (`sauf-commandes`) : c'est ce qui remplace le blocage des préfixes `bukkit:`, `minecraft:` et
-  `essentials:` (hors `/essentials:kit`), pour qui n'a pas `shchatcontrol.espaces.bypass` ;
+  des exceptions (`sauf-commandes`) : c'est ce qui remplace le blocage des préfixes `bukkit:` et `minecraft:`,
+  pour qui n'a pas `shchatcontrol.espaces.bypass` ;
 - **les commandes mal tapées**, sans que le joueur s'en aperçoive : « /SHOP », « / shop », « /spawn, » ou « //shop » sont
   relancées sous leur bonne forme ; une faute de frappe (« /sho », « /sapwn ») est corrigée parmi les commandes que le
   joueur voit avec Tab, lancée quand une seule correspond, sinon proposée à la place de « Commande inconnue » ;
