@@ -38,10 +38,16 @@ Tout ce que les joueurs lisent et écrivent dans le chat :
 - **les arrivées** annoncées dans le chat (rien pour un joueur caché), les messages de départ, d'expulsion et de mort du
   jeu coupés, un joueur tué par un autre annoncé dans la barre d'action de tous ;
 - **les règles de commandes** de `regles.yml` : des commandes refusées avec un message, par monde et par permission,
-  « /plugin:commande » et boutons de menu compris. Une règle peut aussi refuser en bloc tout un espace de noms
-  (`espaces-de-noms: [bukkit, minecraft]` refuse `/bukkit:plugins`, `/minecraft:me`… quelle que soit la commande), avec
-  des exceptions (`sauf-commandes`) : c'est ce qui remplace le blocage des préfixes `bukkit:` et `minecraft:`,
-  pour qui n'a pas `shchatcontrol.espaces.bypass` ;
+  « /plugin:commande » et boutons de menu compris (une entrée écrite `minecraft:msg` ne vise que cette forme). Une règle
+  peut aussi refuser en bloc tout un espace de noms (`espaces-de-noms: [bukkit, minecraft]` refuse `/bukkit:plugins`,
+  `/minecraft:me`… quelle que soit la commande, `"*"` les refuse tous), avec des exceptions (`sauf-commandes`) et une
+  permission qui laisse passer (`sauf-permission`). `/shchatcontrol` n'est jamais refusée : les clics du chat la lancent ;
+- **les commandes proposées avec Tab**, par groupe, dans `tab.yml` : la liste de commandes que le serveur envoie au jeu de
+  chaque joueur est réduite à celles de son groupe (groupes à priorité, qui héritent les uns des autres, donnés par une
+  permission `shchatcontrol.tab.<groupe>` modifiable). La liste est filtrée avant d'être envoyée, et renvoyée au joueur
+  seulement quand son groupe change (permissions, monde) ou après un reload. Une commande absente de la liste reste
+  utilisable si le joueur y a droit ; `shchatcontrol.bypass.tab` voit tout. La commande `/shchatcontrol` n'est proposée
+  qu'à qui peut en utiliser une sous-commande ;
 - **les commandes mal tapées**, sans que le joueur s'en aperçoive : « /SHOP », « / shop », « /spawn, » ou « //shop » sont
   relancées sous leur bonne forme ; une faute de frappe (« /sho », « /sapwn ») est corrigée parmi les commandes que le
   joueur voit avec Tab, lancée quand une seule correspond, sinon proposée à la place de « Commande inconnue » ;
@@ -103,7 +109,8 @@ Le plugin se charge avant `Essentials` pour que `/msg`, `/r`, `/tell`… soient 
 | `/clearchat` | `/cc` | Nettoyer le chat de tous les joueurs (sauf `shchatcontrol.clearchat.bypass`) et l'annoncer. | `shchatcontrol.clearchat` |
 | `/clearchat <joueur>` | `/cc` | Nettoyer le chat d'un joueur et le prévenir. | `shchatcontrol.clearchat.other` |
 | `/clearchat self` | `/cc` | Nettoyer son propre chat. | aucune |
-| `/shchatcontrol reload` | — | Recharger les cinq fichiers. | `shchatcontrol.admin.reload` |
+| `/shchatcontrol reload` | — | Recharger les six fichiers. | `shchatcontrol.admin.reload` |
+| `/shchatcontrol tab [joueur]` | — | Dire quel groupe de `tab.yml` reçoit un joueur. | `shchatcontrol.admin.tab` |
 | `/shchatcontrol remove <id>` | — | Retirer un message du chat de tous (le bouton [X]). | `shchatcontrol.admin.remove` |
 | `/shchatcontrol objet <id>` | — | Ouvrir l'aperçu d'un objet montré dans le chat (lancée par le clic sur un `[item]`). | `shchatcontrol.objet` |
 
@@ -128,6 +135,10 @@ Le plugin se charge avant `Essentials` pour que `/msg`, `/r`, `/tell`… soient 
 | `shchatcontrol.admin` | Toutes les sous-commandes de `/shchatcontrol`. | `op` |
 | `shchatcontrol.admin.reload` | Recharger les fichiers du plugin. | `op` |
 | `shchatcontrol.admin.remove` | Voit le bouton [X] des messages du chat et retire un message du chat de tous. | `op` |
+| `shchatcontrol.admin.tab` | `/shchatcontrol tab`, le groupe de commandes Tab d'un joueur. | `op` |
+| `shchatcontrol.bypass.commandes` | Les règles de commandes qui la nomment dans `sauf-permission` ne l'arrêtent pas. | `op` |
+| `shchatcontrol.bypass.tab` | Voit toutes ses commandes avec Tab, sans le filtre de `tab.yml`. | `op` |
+| `shchatcontrol.tab.<groupe>` | Donne un groupe de `tab.yml` (nom modifiable dans le fichier). | `false` |
 
 ## Configuration
 
@@ -139,6 +150,7 @@ plugins/SHChatControl/
 ├── <a href="src/main/resources/chat.yml">chat.yml</a>       la ligne de chat, partie par partie, et les fiches de survol
 ├── <a href="src/main/resources/mots-cles.yml">mots-cles.yml</a>  les mots-clés du chat et des messages privés ([item]…)
 ├── <a href="src/main/resources/regles.yml">regles.yml</a>     les commandes refusées, par monde et par permission
+├── <a href="src/main/resources/tab.yml">tab.yml</a>        les commandes que chaque groupe de joueurs voit avec Tab
 └── <a href="src/main/resources/messages.yml">messages.yml</a>   tous les textes
 </pre>
 

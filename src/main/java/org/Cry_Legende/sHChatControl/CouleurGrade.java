@@ -32,36 +32,34 @@ final class CouleurGrade implements Listener {
     private final AtomicLong version = new AtomicLong();
     private final EventSubscription<UserDataRecalculateEvent> joueurs;
     private final EventSubscription<GroupDataRecalculateEvent> groupes;
-    private volatile Consumer<UUID> surJoueur;
-    private volatile Runnable surTous;
+    private final java.util.List<Consumer<UUID>> surJoueur = new java.util.concurrent.CopyOnWriteArrayList<>();
+    private final java.util.List<Runnable> surTous = new java.util.concurrent.CopyOnWriteArrayList<>();
 
     CouleurGrade(SHChatControl plugin) {
         joueurs = luckPerms.getEventBus().subscribe(plugin, UserDataRecalculateEvent.class, e -> {
             version.incrementAndGet();
             UUID id = e.getUser().getUniqueId();
             couleurs.remove(id);
-            Consumer<UUID> a = surJoueur;
-            if (a != null) {
+            for (Consumer<UUID> a : surJoueur) {
                 a.accept(id);
             }
         });
         groupes = luckPerms.getEventBus().subscribe(plugin, GroupDataRecalculateEvent.class, e -> {
             version.incrementAndGet();
             couleurs.clear();
-            Runnable a = surTous;
-            if (a != null) {
+            for (Runnable a : surTous) {
                 a.run();
             }
         });
     }
 
     /**
-     * Ce qui est lancé après un recalcul de LuckPerms, sur un fil de LuckPerms : pour un joueur (son identifiant), ou
-     * pour tous quand un groupe est recalculé.
+     * Ajoute ce qui est lancé après un recalcul de LuckPerms, sur un fil de LuckPerms : pour un joueur (son identifiant),
+     * ou pour tous quand un groupe est recalculé.
      */
     void surRecalcul(Consumer<UUID> joueur, Runnable tous) {
-        surJoueur = joueur;
-        surTous = tous;
+        surJoueur.add(joueur);
+        surTous.add(tous);
     }
 
     /** « &amp;c », « &amp;#rrggbb », « &amp;r », ou vide quand le préfixe n'a aucune couleur. */
@@ -92,8 +90,8 @@ final class CouleurGrade implements Listener {
     }
 
     void arreter() {
-        surJoueur = null;
-        surTous = null;
+        surJoueur.clear();
+        surTous.clear();
         joueurs.close();
         groupes.close();
         couleurs.clear();

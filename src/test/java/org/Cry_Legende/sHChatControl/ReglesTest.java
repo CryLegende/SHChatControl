@@ -41,4 +41,21 @@ class ReglesTest {
         assertFalse(r.vise("back".split(" "), null));
         assertFalse(r.vise("back".split(" "), "bukkit"));
     }
+
+    @Test
+    void uneEntreeAvecSonEspaceDeNomsNeVisePasLaCommandeSimple() {
+        Reglages.Regle r = new Reglages.Regle("msg", entrees("minecraft:msg"), entrees(), java.util.Set.of(), null, "", List.of());
+        assertTrue(r.vise("msg bob".split(" "), "minecraft"));
+        assertFalse(r.vise("msg bob".split(" "), null));
+        assertFalse(r.vise("msg bob".split(" "), "essentials"));
+    }
+
+    @Test
+    void uneEtoileVisePimporteQuelEspaceDeNoms() {
+        Reglages.Regle r = new Reglages.Regle("tous", entrees(), entrees("kit"), java.util.Set.of("*"), null, "", List.of());
+        assertTrue(r.vise("ver".split(" "), "bukkit"));
+        assertTrue(r.vise("is".split(" "), "superiorskyblock2"));
+        assertFalse(r.vise("is".split(" "), null));
+        assertFalse(r.vise("kit".split(" "), "essentials"));
+    }
 }

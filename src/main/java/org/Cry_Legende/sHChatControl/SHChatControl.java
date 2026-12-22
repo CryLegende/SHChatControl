@@ -20,7 +20,7 @@ import java.util.concurrent.TimeUnit;
 
 public final class SHChatControl extends JavaPlugin {
 
-    private static final List<String> FICHIERS = List.of("config.yml", "messages.yml", "chat.yml", "regles.yml", "mots-cles.yml");
+    private static final List<String> FICHIERS = List.of("config.yml", "messages.yml", "chat.yml", "regles.yml", "mots-cles.yml", "tab.yml");
     private static final String PERM_COULEURS = "shchatcontrol.couleurs";
 
     private volatile Reglages reglages;
@@ -39,6 +39,7 @@ public final class SHChatControl extends JavaPlugin {
     private Apercu apercu;
     private CouleurGrade couleurGrade;
     private Completions completions;
+    private CommandesVisibles commandesVisibles;
     private Nettoyage nettoyage;
     private Runnable retirerPapi;
 
@@ -91,6 +92,9 @@ public final class SHChatControl extends JavaPlugin {
         // en premier : un « :shop » du chat est retiré avant que les autres écoutes du chat le voient
         CommandesRatees commandesRatees = new CommandesRatees(this);
         pm.registerEvents(commandesRatees, this);
+        commandesVisibles = new CommandesVisibles(this);
+        pm.registerEvents(commandesVisibles, this);
+        reglages.tab.declarer(pm);
         pm.registerEvents(new Diffusion(this, filChat), this);
         pm.registerEvents(mentions, this);
         pm.registerEvents(prives, this);
@@ -103,6 +107,7 @@ public final class SHChatControl extends JavaPlugin {
         pm.registerEvents(completions, this);
         if (couleurGrade != null) {
             couleurGrade.surRecalcul(completions::apresRecalcul, completions::apresRecalculGroupe);
+            couleurGrade.surRecalcul(commandesVisibles::apresRecalcul, commandesVisibles::apresRecalculGroupe);
         }
 
         nettoyage = new Nettoyage(this);
@@ -118,6 +123,7 @@ public final class SHChatControl extends JavaPlugin {
         completions.toutActualiser();
         commandesRatees.connaitreLesJoueursEnLigne();
         getLogger().info(reglages.parties.size() + " parties de ligne, " + reglages.regles.size() + " règles de commandes, "
+                + (reglages.tab.actif ? (reglages.tab.groupes.size() + 1) + " groupes de commandes Tab, " : "")
                 + motsCles.reglage().entrees().size() + " mots-clés"
                 + (motsCles.reglage().commandes().actif() ? ", [/commandes] cliquables." : ".")
                 + (reglages.corrections.actif() ? " Commandes ratées corrigées." : "")
@@ -156,7 +162,7 @@ public final class SHChatControl extends JavaPlugin {
     }
 
     void recharger(CommandSender s) {
-        String fichier = "config.yml, chat.yml ou regles.yml";
+        String fichier = "config.yml, chat.yml, regles.yml ou tab.yml";
         try {
             Reglages r = lireReglages();
             fichier = "messages.yml";
@@ -166,6 +172,7 @@ public final class SHChatControl extends JavaPlugin {
             reglages = r;
             textes = t;
             motsCles.appliquer(m);
+            r.tab.declarer(getServer().getPluginManager());
             auteurs.toutOublier();
         } catch (RuntimeException e) {
             String message = String.valueOf(e.getMessage());
@@ -174,6 +181,7 @@ public final class SHChatControl extends JavaPlugin {
             return;
         }
         completions.toutActualiser();
+        commandesVisibles.toutRenvoyer();
         textes.envoyer(s, "admin.reload");
     }
 
@@ -199,6 +207,10 @@ public final class SHChatControl extends JavaPlugin {
 
     Nettoyage nettoyage() {
         return nettoyage;
+    }
+
+    CommandesVisibles commandesVisibles() {
+        return commandesVisibles;
     }
 
     Completions completions() {
@@ -241,7 +253,7 @@ public final class SHChatControl extends JavaPlugin {
     }
 
     private Reglages lireReglages() {
-        return Reglages.lire(charger("config.yml", "categories"), lire("chat.yml"), lire("regles.yml"));
+        return Reglages.lire(charger("config.yml", "categories"), lire("chat.yml"), lire("regles.yml"), lire("tab.yml"));
     }
 
     /**
@@ -274,7 +286,7 @@ public final class SHChatControl extends JavaPlugin {
         }
     }
 
-    /** chat.yml et regles.yml : le fichier du serveur seul, une partie ou une règle retirée ne revient pas du jar. */
+    /** chat.yml, regles.yml et tab.yml : le fichier du serveur seul, une partie ou une règle retirée ne revient pas du jar. */
     private YamlConfiguration lire(String nom) {
         YamlConfiguration fichier = new YamlConfiguration();
         try {

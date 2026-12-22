@@ -1,0 +1,38 @@
+# ======================================================================== #
+# Commandes proposées avec Tab
+#
+# Le jeu du joueur reçoit du serveur la liste des commandes qu'il peut taper ; cette liste est ce que Tab propose et ce
+# qui colore une commande valide dans la barre de chat. Ici, la liste de chaque joueur est réduite à son groupe. Une
+# commande qui n'y est pas reste utilisable si elle existe et que le joueur y a droit : seule la liste change. Pour
+# refuser une commande, voir regles.yml.
+#
+#   actif:             false : tout le monde voit toutes les commandes qu'il a le droit d'utiliser.
+#   sauf-permission:   qui a cette permission voit toutes ses commandes (par défaut op).
+#   groupe-par-defaut: le groupe de ceux qui n'ont la permission d'aucun autre.
+#   groupes:           un bloc par groupe :
+#     priorite:        le groupe de plus haute priorité dont le joueur a la permission est le sien.
+#     permission:      le nœud qui donne le groupe (par défaut shchatcontrol.tab.<nom du groupe>).
+#     herite:          un autre groupe dont celui-ci reprend toutes les commandes.
+#     commandes:       les commandes, avec ou sans « / ». Une commande de plusieurs mots (« /sell hand ») compte pour
+#                      son premier mot : le jeu ne propose que celui-là.
+#
+# Le groupe change tout seul quand les permissions du joueur changent (grade, monde) ; /shchatcontrol reload renvoie la
+# liste à tous. /shchatcontrol tab <joueur> dit quel groupe reçoit un joueur. La commande
+# /shchatcontrol n'est jamais proposée à qui ne peut en utiliser aucune sous-commande.
+# ======================================================================== #
+
+actif: false
+sauf-permission: shchatcontrol.bypass.tab
+groupe-par-defaut: default
+
+groupes:
+  default:
+    priorite: 0
+    commandes:
+      - /spawn
+      - /mp
+  vip:
+    priorite: 1
+    herite: default
+    commandes:
+      - /back

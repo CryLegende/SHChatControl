@@ -132,6 +132,13 @@ admin:
   # {commandes}
   usage: "&7&l« &e&lSH &8&l» &7Tapez &e/shchatcontrol <{commandes}>&7."
   usage-remove: "&7&l« &e&lSH &8&l» &7Tapez &e/shchatcontrol remove <id>&7, ou cliquez sur le &c[X] &7d'un message."
+  usage-tab: "&7&l« &e&lSH &8&l» &7Tapez &e/shchatcontrol tab <joueur>&7."
+  # {joueur}
+  tab-absent: "&7&l« &c&lSH &8&l» &c{joueur} &7n'est pas en ligne."
+  # {joueur} {groupe} {nombre}
+  tab: "&7&l« &e&lSH &8&l» &e{joueur} &7reçoit le groupe &e{groupe} &7: &e{nombre} &7commandes proposées avec Tab."
+  # {joueur}
+  tab-tout: "&7&l« &e&lSH &8&l» &e{joueur} &7voit toutes les commandes avec Tab."
   reload: "&7&l« &a&lSH &8&l» &7Fichiers de SHChatControl rechargés."
   # {fichier} {erreur}
   reload-erreur: "&7&l« &c&lSH &8&l» &7Rien n'a changé, &c{fichier} &7est invalide &8({erreur})&7."

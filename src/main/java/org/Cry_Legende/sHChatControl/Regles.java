@@ -39,6 +39,10 @@ final class Regles implements Listener {
             espace = mots[0].substring(0, deuxPoints);
             mots[0] = mots[0].substring(deuxPoints + 1);
         }
+        if (mots[0].equals("shchatcontrol")) {
+            // les clics du chat ([X], [item]) lancent cette commande : aucune règle ne peut la refuser
+            return;
+        }
         Player p = e.getPlayer();
         for (Reglages.Regle regle : r.regles) {
             if (!regle.vise(mots, espace)) {

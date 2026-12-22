@@ -2,14 +2,15 @@
 # SHChatControl
 #
 # Le chat du serveur : la ligne de chat (chat.yml), les messages privés, les mentions, l'espion du staff, les
-# arrivées et les morts, les règles de commandes (regles.yml) et les commandes mal tapées. Les textes sont dans
-# messages.yml.
+# arrivées et les morts, les règles de commandes (regles.yml), les commandes proposées avec Tab par groupe (tab.yml) et
+# les commandes mal tapées. Les textes sont dans messages.yml.
 #
 # Fichiers :
 #   config.yml     Ce fichier : réglages.
 #   chat.yml       La ligne de chat, partie par partie, et les fiches de survol des joueurs.
 #   mots-cles.yml  Les mots-clés du chat et des messages privés ([item], [warps]…) : texte, survol, clic.
 #   regles.yml     Les commandes refusées, par monde et par permission, avec leur message.
+#   tab.yml        Les commandes que chaque groupe de joueurs voit avec Tab.
 #   messages.yml   Tous les textes : messages privés, espion, arrivées, morts, aperçu des objets, erreurs.
 #
 # Commandes :
@@ -24,7 +25,8 @@
 #                              (alias : /cc).
 #   /clearchat self            Nettoie son propre chat (aucune permission : tous les joueurs).
 #   /clearchat <joueur>        Nettoie le chat d'un joueur et le prévient.
-#   /shchatcontrol reload      Recharge les cinq fichiers.
+#   /shchatcontrol reload      Recharge les six fichiers.
+#   /shchatcontrol tab <joueur>  Dit quel groupe de tab.yml reçoit ce joueur.
 #   /shchatcontrol remove <id> Retire un message du chat de tous ceux qui l'ont reçu (le bouton [X] du chat).
 #   /shchatcontrol objet <id>  Ouvre l'aperçu d'un objet montré dans le chat (lancée par le clic sur un [item]).
 #
@@ -42,13 +44,18 @@
 #   shchatcontrol.clearchat.bypass   Chat épargné par le nettoyage général.
 #   shchatcontrol.clearchat.other    /clearchat <joueur>.
 #   shchatcontrol.admin        Toutes les sous-commandes de /shchatcontrol.
-#   shchatcontrol.admin.reload, shchatcontrol.admin.remove   Une par sous-commande ; remove montre aussi le bouton
-#                              [X] (partie de chat.yml qui la demande).
+#   shchatcontrol.admin.reload, .remove, .tab   Une par sous-commande ; remove montre aussi le bouton [X] (partie de
+#                              chat.yml qui la demande).
+#   shchatcontrol.bypass.commandes   Les règles de regles.yml qui la nomment dans sauf-permission ne l'arrêtent pas.
+#   shchatcontrol.bypass.tab   Voit toutes ses commandes avec Tab, sans le filtre de tab.yml.
+#   shchatcontrol.tab.<groupe> Donne un groupe de tab.yml (nom modifiable par groupe dans tab.yml).
 #   Toutes sont à op par défaut, sauf shchatcontrol.mp et shchatcontrol.objet.
 #
 # Ce que le plugin fait aussi :
 #   - une commande mal tapée (« /SHOP », « / shop », « /spawn, », « /sho ») est relancée sous sa bonne forme, et
 #     « :shop » écrit dans le chat lance /shop sans être montré (section commandes-ratees plus bas) ;
+#   - la liste des commandes que le jeu propose à chaque joueur est réduite à celles de son groupe (tab.yml) et renvoyée
+#     quand son groupe change ;
 #   - les messages du jeu d'arrivée, de départ, d'expulsion et de mort sont coupés ;
 #   - un joueur caché (vanish) n'a pas d'annonce d'arrivée, ne peut pas être mentionné, et un message privé vers lui
 #     répond qu'il n'est pas en ligne ;
@@ -62,7 +69,7 @@
 #   - %shchatcontrol_espion% vaut « oui » quand le joueur espionne (espion allumé et au moins une permission
 #     shchatcontrol.spy.<type>), « non » sinon.
 #
-# Un reload valide les cinq fichiers avant de les appliquer : si l'un est invalide, rien ne change et le message
+# Un reload valide les six fichiers avant de les appliquer : si l'un est invalide, rien ne change et le message
 # donne le fichier et l'erreur. Les noms et alias des commandes demandent un redémarrage.
 # ======================================================================== #
 

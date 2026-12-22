@@ -23,6 +23,9 @@ final class Reglages {
     /** Catégorie des joueurs qui n'ont aucune des permissions de « categories ». */
     static final String JOUEUR = "joueur";
 
+    /** Dans « espaces-de-noms » : n'importe quel espace de noms. */
+    static final String TOUS = "*";
+
     /**
      * Une partie de la ligne de chat.
      *
@@ -48,7 +51,7 @@ final class Reglages {
      *
      * @param exceptions commandes que la règle laisse passer, même si « commandes » ou « espaces » les vise
      * @param espaces    espaces de noms refusés en bloc : « bukkit » refuse /bukkit:plugins et toute autre forme
-     *                   /bukkit:commande (minuscules, sans les deux-points)
+     *                   /bukkit:commande (minuscules, sans les deux-points) ; « * » : tous les espaces de noms
      */
     record Regle(String nom, List<String[]> commandes, List<String[]> exceptions, Set<String> espaces, Set<String> mondes,
                  String sautPermission, List<String> message) {
@@ -58,7 +61,13 @@ final class Reglages {
          * (null si la commande est écrite sans).
          */
         boolean vise(String[] mots, String espace) {
-            boolean vise = correspond(commandes, mots) || espace != null && espaces.contains(espace);
+            boolean vise = correspond(commandes, mots) || espace != null && (espaces.contains(espace) || espaces.contains(TOUS));
+            if (!vise && espace != null && mots.length > 0) {
+                // une entrée écrite avec son espace de noms (« minecraft:msg ») ne vise que cette forme
+                String[] brut = mots.clone();
+                brut[0] = espace + ":" + mots[0];
+                vise = correspond(commandes, brut);
+            }
             return vise && !correspond(exceptions, mots);
         }
 
@@ -135,7 +144,9 @@ final class Reglages {
 
     final Corrections corrections;
 
-    private Reglages(YamlConfiguration config, YamlConfiguration chat, YamlConfiguration regles) {
+    final Tab tab;
+
+    private Reglages(YamlConfiguration config, YamlConfiguration chat, YamlConfiguration regles, YamlConfiguration tab) {
         Map<String, String> cat = new LinkedHashMap<>();
         ConfigurationSection c = config.getConfigurationSection("categories");
         if (c != null) {
@@ -323,6 +334,7 @@ final class Reglages {
             }
         }
         this.regles = List.copyOf(rs);
+        this.tab = Tab.lire(tab);
     }
 
     private static final Map<String, ClickEvent.Action> ACTIONS = new LinkedHashMap<>();
@@ -334,8 +346,8 @@ final class Reglages {
         ACTIONS.put("copier", ClickEvent.Action.COPY_TO_CLIPBOARD);
     }
 
-    static Reglages lire(YamlConfiguration config, YamlConfiguration chat, YamlConfiguration regles) {
-        return new Reglages(config, chat, regles);
+    static Reglages lire(YamlConfiguration config, YamlConfiguration chat, YamlConfiguration regles, YamlConfiguration tab) {
+        return new Reglages(config, chat, regles, tab);
     }
 
     /** Catégorie d'un auteur : la première permission de « categories » qu'il a, sinon « joueur ». */

@@ -3,7 +3,7 @@ version: '${project.version}'
 main: org.Cry_Legende.sHChatControl.SHChatControl
 api-version: '1.21'
 author: Cry_Legende
-description: "Le chat du serveur : ligne de chat, messages privés, mentions, espion du staff, arrivées, règles de commandes, commandes mal tapées et nettoyage du chat (/clearchat)."
+description: "Le chat du serveur : ligne de chat, messages privés, mentions, espion du staff, arrivées, règles de commandes, commandes proposées avec Tab par groupe, commandes mal tapées et nettoyage du chat (/clearchat)."
 # PlaceholderAPI : valeurs de la ligne de chat et de son survol, %shchatcontrol_couleur%. LiteBans : messages privés
 # refusés aux joueurs muets. LuckPerms : couleur du grade donnée par %shchatcontrol_couleur%.
 softdepend:
@@ -46,7 +46,7 @@ commands:
       - cc
   shchatcontrol:
     description: Administration de SHChatControl.
-    usage: /<command> <reload|remove>
+    usage: /<command> <reload|remove|tab>
 
 permissions:
   shchatcontrol.mp:
@@ -97,9 +97,19 @@ permissions:
     children:
       shchatcontrol.admin.reload: true
       shchatcontrol.admin.remove: true
+      shchatcontrol.admin.tab: true
   shchatcontrol.admin.reload:
     description: Recharger les fichiers du plugin.
     default: op
   shchatcontrol.admin.remove:
     description: Voit le bouton [X] des messages du chat et retire un message du chat de tous.
+    default: op
+  shchatcontrol.admin.tab:
+    description: /shchatcontrol tab, le groupe de commandes Tab d'un joueur.
+    default: op
+  shchatcontrol.bypass.commandes:
+    description: Les règles de commandes à son nom dans regles.yml (sauf-permission) ne l'arrêtent pas.
+    default: op
+  shchatcontrol.bypass.tab:
+    description: Voit toutes les commandes avec Tab, sans filtre de tab.yml.
     default: op

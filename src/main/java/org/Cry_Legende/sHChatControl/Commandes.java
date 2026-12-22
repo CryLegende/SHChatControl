@@ -149,6 +149,25 @@ final class Commandes implements TabExecutor {
                     return;
                 }
             }
+            case "tab" -> {
+                if (s.hasPermission("shchatcontrol.admin.tab")) {
+                    Player cible = args.length >= 2 ? Bukkit.getPlayerExact(args[1]) : s instanceof Player p ? p : null;
+                    if (cible == null) {
+                        t.envoyer(s, args.length >= 2 ? "admin.tab-absent" : "admin.usage-tab", "joueur", args.length >= 2 ? args[1] : "");
+                    } else {
+                        Tab tab = plugin.reglages().tab;
+                        String groupe = plugin.commandesVisibles().groupe(cible);
+                        if (groupe == null) {
+                            t.envoyer(s, "admin.tab-tout", "joueur", cible.getName());
+                        } else {
+                            Tab.Groupe g = tab.groupeDe(cible);
+                            t.envoyer(s, "admin.tab", "joueur", cible.getName(), "groupe", groupe,
+                                    "nombre", Integer.toString(g.commandes().size()));
+                        }
+                    }
+                    return;
+                }
+            }
             case "book" -> {
                 if (s.hasPermission("shchatcontrol.spy.book") && s instanceof Player p && args.length >= 2) {
                     Book livre = plugin.espion().livre(args[1]);
@@ -171,13 +190,16 @@ final class Commandes implements TabExecutor {
         }
     }
 
-    private static List<String> sousCommandes(CommandSender s) {
+    static List<String> sousCommandes(CommandSender s) {
         List<String> out = new ArrayList<>();
         if (s.hasPermission("shchatcontrol.admin.reload")) {
             out.add("reload");
         }
         if (s.hasPermission("shchatcontrol.admin.remove")) {
             out.add("remove");
+        }
+        if (s.hasPermission("shchatcontrol.admin.tab")) {
+            out.add("tab");
         }
         return out;
     }
@@ -213,6 +235,12 @@ final class Commandes implements TabExecutor {
                     for (String c : sousCommandes(s)) {
                         if (c.startsWith(debut)) {
                             out.add(c);
+                        }
+                    }
+                } else if (args.length == 2 && args[0].equalsIgnoreCase("tab") && s.hasPermission("shchatcontrol.admin.tab")) {
+                    for (Player p : Bukkit.getOnlinePlayers()) {
+                        if (p.getName().toLowerCase(Locale.ROOT).startsWith(debut)) {
+                            out.add(p.getName());
                         }
                     }
                 }

@@ -7,14 +7,18 @@
 #
 #   commandes:        les commandes, sans le « / », chacune avec tous ses alias. Une entrée de plusieurs mots
 #                     (« is go ») ne vise que la commande suivie de ces arguments.
+#                     Une entrée écrite avec son espace de noms (« minecraft:msg ») ne vise que cette forme.
 #   espaces-de-noms:  des espaces de noms refusés en bloc : « bukkit » refuse /bukkit:plugins et toute autre commande
-#                     écrite /bukkit:…, quelle que soit la commande. Une règle a des commandes, des espaces de noms,
-#                     ou les deux.
+#                     écrite /bukkit:…, quelle que soit la commande ; « "*" » refuse tous les espaces de noms. Une règle
+#                     a des commandes, des espaces de noms, ou les deux.
 #   sauf-commandes:   les commandes que la règle laisse passer quand même (« is tc » passe, le reste de /is non ;
 #                     « kit » passe aussi sous /essentials:kit).
 #   mondes:           les mondes où la règle s'applique. Absent : partout.
 #   sauf-permission:  qui a cette permission passe.
 #   message:          lignes envoyées au joueur (codes &, [/commande] cliquable). Une ligne vide saute une ligne.
+#
+# /shchatcontrol n'est jamais refusée par une règle : les clics du chat ([X], [item]) la lancent. Les commandes que le
+# jeu propose avec Tab se règlent dans tab.yml.
 # ======================================================================== #
 
 regles:
