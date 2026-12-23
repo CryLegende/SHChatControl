@@ -201,6 +201,17 @@ commandes-ratees:
     # Lettres minimum de la commande après le signe : « :p », « :D » ou « :v » restent des smileys.
     longueur-minimum: 3
 
+# Commandes envoyées en rafale par une touche maintenue ou une macro : la même commande du même joueur, reçue de nouveau
+# avant ce délai, est ignorée avant d'atteindre le serveur (aucun message, aucune ligne dans la console). Une passe
+# toujours à chaque délai écoulé.
+repetitions:
+  # Délai, en millisecondes, entre deux mêmes commandes d'un joueur. 0 : jamais ignorées.
+  delai-ms: 500
+  # Commandes concernées, sans le /. Les autres passent toujours.
+  commandes:
+    - sell
+    - vendre
+
 clearchat:
   # Nombre de lignes vides envoyées pour pousser les anciens messages hors du chat (le chat du jeu en garde 100).
   lignes-vides: 100

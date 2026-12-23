@@ -31,6 +31,9 @@ final class Reseau {
 
     private static volatile Acces acces;
     private static volatile boolean echec;
+    /** Paquet d'une commande tapée et lecture de son texte ; null si le serveur ne les a plus sous ce nom. */
+    private static volatile Class<?> paquetCommande;
+    private static volatile MethodHandle texteCommande;
 
     private Reseau() {
     }
@@ -65,11 +68,35 @@ final class Reseau {
                     l.unreflect(composant.getMethod("getString")).asType(MethodType.methodType(String.class, Object.class)),
                     l.unreflectConstructor(systeme.getConstructor(composant, boolean.class))
                             .asType(MethodType.methodType(Object.class, Object.class, boolean.class)));
+            preparerCommande(l, cl, log);
             return true;
         } catch (Throwable t) {
             echec = true;
             log.log(Level.WARNING, "Connexions des joueurs inaccessibles : le retrait des messages du chat ([X]) est coupé", t);
             return false;
+        }
+    }
+
+    private static void preparerCommande(MethodHandles.Lookup l, ClassLoader cl, Logger log) {
+        try {
+            Class<?> c = Class.forName("net.minecraft.network.protocol.game.ServerboundChatCommandPacket", false, cl);
+            texteCommande = l.unreflect(c.getMethod("command")).asType(MethodType.methodType(String.class, Object.class));
+            paquetCommande = c;
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            log.warning("Commandes répétées : paquet du jeu introuvable (" + e + "), aucune n'est ignorée");
+        }
+    }
+
+    /** Le texte de la commande que porte ce paquet, sans le « / », ou null si ce n'en est pas un. */
+    static String commande(Object paquet) {
+        Class<?> c = paquetCommande;
+        if (c == null || paquet.getClass() != c) {
+            return null;
+        }
+        try {
+            return (String) texteCommande.invokeExact(paquet);
+        } catch (Throwable t) {
+            return null;
         }
     }
 

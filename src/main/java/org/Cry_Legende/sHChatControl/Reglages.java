@@ -144,6 +144,8 @@ final class Reglages {
 
     final Corrections corrections;
 
+    final Repetitions.Reglage repetitions;
+
     final Tab tab;
 
     private Reglages(YamlConfiguration config, YamlConfiguration chat, YamlConfiguration regles, YamlConfiguration tab) {
@@ -200,6 +202,15 @@ final class Reglages {
         separateurMilliers = config.getString("formats.separateur-milliers", " ");
         formatDate = DateTimeFormatter.ofPattern(config.getString("formats.date", "dd/MM/yyyy"), Locale.FRANCE);
         formatHeure = DateTimeFormatter.ofPattern(config.getString("formats.heure", "dd/MM/yyyy 'à' HH:mm"), Locale.FRANCE);
+
+        Set<String> repetees = new HashSet<>();
+        for (String commande : vide(liste(config, "repetitions.commandes"))) {
+            String t = commande.strip().toLowerCase(Locale.ROOT);
+            repetees.add(t.startsWith("/") ? t.substring(1) : t);
+        }
+        repetees.remove("");
+        repetitions = new Repetitions.Reglage(Math.max(0, config.getLong("repetitions.delai-ms", 500)) * 1_000_000L,
+                Set.copyOf(repetees));
 
         Set<String> toujours = new HashSet<>();
         for (String commande : vide(liste(config, "commandes-ratees.fautes.toujours-proposer"))) {

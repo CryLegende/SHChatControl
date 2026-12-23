@@ -42,6 +42,9 @@ Tout ce que les joueurs lisent et écrivent dans le chat :
   peut aussi refuser en bloc tout un espace de noms (`espaces-de-noms: [bukkit, minecraft]` refuse `/bukkit:plugins`,
   `/minecraft:me`… quelle que soit la commande, `"*"` les refuse tous), avec des exceptions (`sauf-commandes`) et une
   permission qui laisse passer (`sauf-permission`). `/shchatcontrol` n'est jamais refusée : les clics du chat la lancent ;
+- **les commandes envoyées en rafale** par une touche maintenue ou une macro (`repetitions` de `config.yml`, `/sell` et
+  `/vendre` au départ) : la même commande du même joueur, reçue de nouveau avant 500 ms, est ignorée avant d'atteindre le
+  serveur, sans message ni ligne dans la console. Une passe toujours à chaque délai écoulé ;
 - **les commandes proposées avec Tab**, par groupe, dans `tab.yml` : la liste de commandes que le serveur envoie au jeu de
   chaque joueur est réduite à celles de son groupe (groupes à priorité, qui héritent les uns des autres, donnés par une
   permission `shchatcontrol.tab.<groupe>` modifiable). La liste est filtrée avant d'être envoyée, et renvoyée au joueur

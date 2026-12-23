@@ -48,7 +48,7 @@ final class Retraits implements Listener {
         }, 50, 50, TimeUnit.MILLISECONDS);
     }
 
-    /** Pose l'historique de chat sur la connexion de chaque joueur, dès son arrivée. */
+    /** Pose l'historique de chat et le contrôle des commandes répétées sur la connexion de chaque joueur, dès son arrivée. */
     @EventHandler(priority = EventPriority.LOWEST)
     public void arrivee(PlayerJoinEvent e) {
         poser(e.getPlayer());
@@ -59,6 +59,9 @@ final class Retraits implements Listener {
             return;
         }
         Channel c = Reseau.canal(p);
+        if (c != null) {
+            Repetitions.poser(c, () -> plugin.reglages().repetitions);
+        }
         if (c != null && !Historique.poser(c, plugin.reglages().historiqueParJoueur)) {
             plugin.getLogger().warning("Connexion de " + p.getName() + " sans encodeur : son chat ne garde pas d'historique.");
         }
@@ -69,6 +72,7 @@ final class Retraits implements Listener {
             Channel c = Reseau.canal(p);
             if (c != null) {
                 Historique.retirer(c);
+                Repetitions.retirer(c);
             }
         }
     }
