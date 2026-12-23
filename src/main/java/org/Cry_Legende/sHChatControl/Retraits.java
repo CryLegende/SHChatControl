@@ -9,14 +9,21 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Queue;
+import java.util.Set;
+import java.util.TreeSet;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
 
 /**
  * Le bouton [X] du staff. Chaque message du chat garde la liste de ceux qui l'ont reçu ; le retirer renvoie leur chat
@@ -28,7 +35,8 @@ final class Retraits implements Listener {
     record Envoi(String id, String auteur, String texte, List<UUID> destinataires, long instant) {
     }
 
-    private record Travail(UUID joueur, Envoi envoi, Object vide) {
+    /** Les messages à enlever du chat d'un joueur : leurs marques et l'instant du plus ancien. Un seul renvoi. */
+    private record Travail(UUID joueur, Set<String> marques, long depuis, Object vide) {
     }
 
     private final SHChatControl plugin;
@@ -96,18 +104,67 @@ final class Retraits implements Listener {
         synchronized (recents) {
             e = recents.remove(id);
         }
-        if (e == null || !Reseau.pret()) {
-            return e;
+        if (e != null) {
+            effacer(List.of(e), clic);
+        }
+        return e;
+    }
+
+    /** Retire d'un coup tous les messages récents de ce pseudo, du plus ancien au plus récent. */
+    List<Envoi> retirerTous(String pseudo, UUID clic) {
+        List<Envoi> retires = new ArrayList<>();
+        synchronized (recents) {
+            for (Iterator<Envoi> it = recents.values().iterator(); it.hasNext(); ) {
+                Envoi e = it.next();
+                if (e.auteur().equalsIgnoreCase(pseudo)) {
+                    retires.add(e);
+                    it.remove();
+                }
+            }
+        }
+        if (!retires.isEmpty()) {
+            effacer(retires, clic);
+        }
+        return retires;
+    }
+
+    /** Nombre de messages de ce pseudo encore retirables. */
+    int compter(String pseudo) {
+        synchronized (recents) {
+            return (int) recents.values().stream().filter(e -> e.auteur().equalsIgnoreCase(pseudo)).count();
+        }
+    }
+
+    /** Les pseudos des messages encore retirables. */
+    Set<String> auteurs() {
+        synchronized (recents) {
+            return recents.values().stream().map(Envoi::auteur).collect(Collectors.toCollection(TreeSet::new));
+        }
+    }
+
+    private void effacer(List<Envoi> envois, UUID clic) {
+        Set<String> ids = new HashSet<>();
+        envois.forEach(e -> ids.add(e.id()));
+        plugin.absences().oublier(ids);
+        if (!Reseau.pret()) {
+            return;
         }
         int lignes = plugin.reglages().lignesVides;
         Object vide = lignes > 0 ? Reseau.paquet(Component.text("\n".repeat(lignes - 1))) : null;
-        for (UUID j : e.destinataires()) {
-            Travail t = new Travail(j, e, vide);
+        Map<UUID, Set<String>> marques = new LinkedHashMap<>();
+        Map<UUID, Long> depuis = new HashMap<>();
+        for (Envoi e : envois) {
+            for (UUID j : e.destinataires()) {
+                marques.computeIfAbsent(j, k -> new HashSet<>()).add(Ligne.MARQUE + e.id());
+                depuis.putIfAbsent(j, e.instant());
+            }
+        }
+        marques.forEach((j, m) -> {
+            Travail t = new Travail(j, m, depuis.get(j), vide);
             if (!j.equals(clic) || !lancer(t)) {
                 file.add(t);
             }
-        }
-        return e;
+        });
     }
 
     /** Envoie le travail sur le fil réseau du joueur. Faux si le joueur ou son historique n'est plus là. */
@@ -118,8 +175,7 @@ final class Retraits implements Listener {
         if (h == null) {
             return false;
         }
-        long fenetre = plugin.reglages().fenetreRetraitNanos;
-        c.eventLoop().execute(() -> h.effacer(Ligne.MARQUE + t.envoi().id(), t.envoi().instant(), fenetre, t.vide()));
+        c.eventLoop().execute(() -> h.effacer(t.marques(), t.depuis(), t.vide()));
         return true;
     }
 

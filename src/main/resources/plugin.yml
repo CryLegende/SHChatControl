@@ -46,7 +46,7 @@ commands:
       - cc
   shchatcontrol:
     description: Administration de SHChatControl.
-    usage: /<command> <reload|remove|tab>
+    usage: /<command> <reload|remove|removeall|tab>
 
 permissions:
   shchatcontrol.mp:
@@ -102,7 +102,7 @@ permissions:
     description: Recharger les fichiers du plugin.
     default: op
   shchatcontrol.admin.remove:
-    description: Voit le bouton [X] des messages du chat et retire un message du chat de tous.
+    description: Voit le bouton [X] des messages du chat, retire un message ou tous ceux d'un joueur.
     default: op
   shchatcontrol.admin.tab:
     description: /shchatcontrol tab, le groupe de commandes Tab d'un joueur.

@@ -124,7 +124,10 @@ final class Reglages {
     final int historiqueParJoueur;
     final int joueursParTick;
     final int lignesVides;
-    final long fenetreRetraitNanos;
+    final String journalRetraits;
+
+    final boolean absence;
+    final int absenceMessages;
 
     final int livresEnMemoire;
 
@@ -187,7 +190,10 @@ final class Reglages {
         historiqueParJoueur = Math.max(10, Math.min(500, config.getInt("retrait.historique-par-joueur", 100)));
         joueursParTick = Math.max(1, config.getInt("retrait.joueurs-par-tick", 10));
         lignesVides = Math.max(0, config.getInt("retrait.lignes-vides", 100));
-        fenetreRetraitNanos = Math.max(1, config.getLong("retrait.fenetre-secondes", 10)) * 1_000_000_000L;
+        journalRetraits = config.getString("retrait.journal-commande", "shlogs SHChatControl Retraits {ligne}");
+
+        absence = config.getBoolean("absence.actif", true);
+        absenceMessages = Math.max(1, config.getInt("absence.messages-affiches", 10));
 
         livresEnMemoire = Math.max(1, config.getInt("espion.livres-en-memoire", 50));
 

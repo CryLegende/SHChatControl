@@ -11,6 +11,7 @@ import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.util.Set;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -135,8 +136,8 @@ final class Reseau {
         return c == a.deguise;
     }
 
-    /** Vrai si le paquet porte la marque invisible de ce message. */
-    static boolean porte(Object paquet, String marque) {
+    /** Vrai si le paquet porte la marque invisible d'un de ces messages. */
+    static boolean porte(Object paquet, Set<String> marques) {
         Acces a = acces;
         if (a == null) {
             return false;
@@ -154,7 +155,7 @@ final class Reseau {
             // Le texte visible d'une ligne de chat de ce plugin porte le caractère invisible de la marque : les autres
             // messages sont écartés sans convertir leur contenu
             return contenu != null && ((String) a.texteVisible.invokeExact(contenu)).indexOf(Ligne.INVISIBLE) >= 0
-                    && cherche((Component) a.versAdventure.invokeExact(contenu), marque);
+                    && cherche((Component) a.versAdventure.invokeExact(contenu), marques);
         } catch (Throwable t) {
             return false;
         }
@@ -173,14 +174,14 @@ final class Reseau {
         }
     }
 
-    private static boolean cherche(Component c, String marque) {
+    private static boolean cherche(Component c, Set<String> marques) {
         HoverEvent<?> survol = c.hoverEvent();
         if (survol != null && survol.action() == HoverEvent.Action.SHOW_TEXT && survol.value() instanceof Component t
-                && marque.equals(PlainTextComponentSerializer.plainText().serialize(t))) {
+                && marques.contains(PlainTextComponentSerializer.plainText().serialize(t))) {
             return true;
         }
         for (Component enfant : c.children()) {
-            if (cherche(enfant, marque)) {
+            if (cherche(enfant, marques)) {
                 return true;
             }
         }

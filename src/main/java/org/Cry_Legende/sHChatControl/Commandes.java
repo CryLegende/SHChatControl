@@ -1,6 +1,7 @@
 package org.Cry_Legende.sHChatControl;
 
 import net.kyori.adventure.inventory.Book;
+import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
@@ -11,6 +12,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 /** /mp, /r, /spy et /shchatcontrol. */
 final class Commandes implements TabExecutor {
@@ -131,8 +133,20 @@ final class Commandes implements TabExecutor {
                     } else if (!Reseau.pret()) {
                         t.envoyer(s, "retrait.indisponible");
                     } else {
-                        t.envoyer(s, "retrait.fait", "joueur", e.auteur());
-                        plugin.getLogger().info(s.getName() + " a retiré du chat le message de " + e.auteur() + " « " + e.texte() + " »");
+                        retire(s, e);
+                        noter(s.getName() + " a retiré du chat le message de " + e.auteur() + " « " + e.texte() + " »");
+                    }
+                    return;
+                }
+            }
+            case "removeall" -> {
+                if (s.hasPermission("shchatcontrol.admin.remove")) {
+                    if (args.length < 2) {
+                        t.envoyer(s, "admin.usage-removeall");
+                    } else if (!Reseau.pret()) {
+                        t.envoyer(s, "retrait.indisponible");
+                    } else {
+                        retirerTous(s, args[1]);
                     }
                     return;
                 }
@@ -190,6 +204,48 @@ final class Commandes implements TabExecutor {
         }
     }
 
+    /** « Message retiré », avec le bouton qui enlève les autres messages récents de son auteur quand il en reste. */
+    private void retire(CommandSender s, Retraits.Envoi e) {
+        Textes t = plugin.textes();
+        Component fait = t.composant("retrait.fait", Textes.paires("joueur", e.auteur()), Map.of());
+        int autres = plugin.retraits().compter(e.auteur());
+        Component bouton = autres == 0 ? null : t.composant(autres == 1 ? "retrait.autre" : "retrait.autres",
+                Textes.paires("joueur", e.auteur(), "nombre", Integer.toString(autres)), Map.of());
+        if (fait == null) {
+            fait = bouton;
+        } else if (bouton != null) {
+            fait = Component.text().append(fait).append(Component.space()).append(bouton).build();
+        }
+        if (fait != null) {
+            s.sendMessage(fait);
+        }
+    }
+
+    private void retirerTous(CommandSender s, String pseudo) {
+        Textes t = plugin.textes();
+        List<Retraits.Envoi> retires = plugin.retraits().retirerTous(pseudo, s instanceof Player p ? p.getUniqueId() : null);
+        if (retires.isEmpty()) {
+            t.envoyer(s, "retrait.aucun", "joueur", pseudo);
+            return;
+        }
+        String auteur = retires.get(0).auteur();
+        t.envoyer(s, retires.size() == 1 ? "retrait.tous-un" : "retrait.tous",
+                "joueur", auteur, "nombre", Integer.toString(retires.size()));
+        noter(s.getName() + " a retiré du chat " + retires.size() + " message(s) de " + auteur + " :");
+        for (Retraits.Envoi e : retires) {
+            noter("  " + auteur + " « " + e.texte() + " »");
+        }
+    }
+
+    /** La preuve d'un retrait : la console, et le journal du serveur (retrait.journal-commande) s'il est là. */
+    private void noter(String ligne) {
+        plugin.getLogger().info(ligne);
+        String commande = plugin.reglages().journalRetraits;
+        if (!commande.isEmpty() && Bukkit.getCommandMap().getCommand(commande.split(" ", 2)[0]) != null) {
+            Bukkit.dispatchCommand(Bukkit.getConsoleSender(), commande.replace("{ligne}", ligne.strip()));
+        }
+    }
+
     static List<String> sousCommandes(CommandSender s) {
         List<String> out = new ArrayList<>();
         if (s.hasPermission("shchatcontrol.admin.reload")) {
@@ -197,6 +253,7 @@ final class Commandes implements TabExecutor {
         }
         if (s.hasPermission("shchatcontrol.admin.remove")) {
             out.add("remove");
+            out.add("removeall");
         }
         if (s.hasPermission("shchatcontrol.admin.tab")) {
             out.add("tab");
@@ -235,6 +292,13 @@ final class Commandes implements TabExecutor {
                     for (String c : sousCommandes(s)) {
                         if (c.startsWith(debut)) {
                             out.add(c);
+                        }
+                    }
+                } else if (args.length == 2 && args[0].equalsIgnoreCase("removeall")
+                        && s.hasPermission("shchatcontrol.admin.remove")) {
+                    for (String nom : plugin.retraits().auteurs()) {
+                        if (nom.toLowerCase(Locale.ROOT).startsWith(debut)) {
+                            out.add(nom);
                         }
                     }
                 } else if (args.length == 2 && args[0].equalsIgnoreCase("tab") && s.hasPermission("shchatcontrol.admin.tab")) {

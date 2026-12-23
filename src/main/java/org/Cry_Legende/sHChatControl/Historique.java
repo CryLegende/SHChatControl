@@ -6,6 +6,8 @@ import io.netty.channel.ChannelOutboundHandlerAdapter;
 import io.netty.channel.ChannelPipeline;
 import io.netty.channel.ChannelPromise;
 
+import java.util.Set;
+
 /**
  * Les dernières lignes de chat reçues par un joueur, telles qu'elles sont parties (survols d'objets compris), gardées
  * sur sa connexion juste avant l'encodage : une référence par paquet, rien n'est converti. Pour retirer un message,
@@ -80,10 +82,11 @@ final class Historique extends ChannelOutboundHandlerAdapter {
     }
 
     /**
-     * Sur le fil de la connexion : retire les lignes qui portent la marque (envoyées depuis « depuis », en nanosecondes)
-     * et, s'il y en avait, vide le chat du joueur puis lui renvoie ses autres lignes. Rend le nombre de lignes retirées.
+     * Sur le fil de la connexion : retire les lignes qui portent une de ces marques (envoyées depuis « depuis », en
+     * nanosecondes, y compris remontrées plus tard) et, s'il y en avait, vide le chat du joueur puis lui renvoie ses
+     * autres lignes. Rend le nombre de lignes retirées.
      */
-    int effacer(String marque, long depuis, long fenetreApres, Object vide) {
+    int effacer(Set<String> marques, long depuis, Object vide) {
         if (contexte == null || taille == 0) {
             return 0;
         }
@@ -92,8 +95,7 @@ final class Historique extends ChannelOutboundHandlerAdapter {
         int retirees = 0;
         for (int k = 0; k < taille; k++) {
             int i = (debut + k) % n;
-            long ecart = instants[i] - depuis;
-            if (ecart >= -FENETRE_AVANT && ecart <= fenetreApres && Reseau.porte(paquets[i], marque)) {
+            if (instants[i] - depuis >= -FENETRE_AVANT && Reseau.porte(paquets[i], marques)) {
                 paquets[i] = null;
                 retirees++;
             }

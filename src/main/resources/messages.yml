@@ -99,6 +99,36 @@ retrait:
   indisponible: "&7&l« &c&lSH &8&l» &7Le retrait des messages est indisponible sur ce serveur."
   # {joueur}
   fait: "&7&l« &a&lSH &8&l» &7Message de &a{joueur} &7retiré du chat."
+  # Bouton ajouté après « fait » quand ce joueur a d'autres messages récents. {joueur} {nombre}
+  autres:
+    texte: "&e[Retirer ses {nombre} autres messages]"
+    survol:
+      - "&7Cliquez pour les retirer du chat de tous."
+    executer: "/shchatcontrol removeall {joueur}"
+  autre:
+    texte: "&e[Retirer son autre message]"
+    survol:
+      - "&7Cliquez pour le retirer du chat de tous."
+    executer: "/shchatcontrol removeall {joueur}"
+  # {joueur} {nombre}
+  tous: "&7&l« &a&lSH &8&l» &a{nombre} &7messages de &a{joueur} &7retirés du chat."
+  tous-un: "&7&l« &a&lSH &8&l» &7Message de &a{joueur} &7retiré du chat."
+  # {joueur}
+  aucun: "&7&l« &c&lSH &8&l» &7Aucun message récent de &c{joueur} &7à retirer."
+
+# Messages privés et mentions reçus par un joueur AFK, remontrés à son retour.
+absence:
+  # {nombre}
+  titre: "&7&l« &e&lSH &8&l» &7Reçu pendant votre absence &8(&e{nombre}&8) &7:"
+  # {temps} (ci-dessous) {message} (la ligne telle que reçue, avec son clic)
+  ligne: "&8{temps} &8• &r{message}"
+  a-l-instant: "à l'instant"
+  # {nombre}
+  il-y-a-minutes: "il y a {nombre} min"
+  il-y-a-heures: "il y a {nombre} h"
+  # Au-dessus des messages quand il y en a trop. {nombre}
+  reste: "&8… &7{nombre} messages plus anciens ne sont pas remontrés."
+  reste-un: "&8… &71 message plus ancien n'est pas remontré."
 
 # Commande inconnue qui ressemble à des commandes du joueur (config.yml, commandes-ratees.fautes).
 commandes-ratees:
@@ -132,6 +162,7 @@ admin:
   # {commandes}
   usage: "&7&l« &e&lSH &8&l» &7Tapez &e/shchatcontrol <{commandes}>&7."
   usage-remove: "&7&l« &e&lSH &8&l» &7Tapez &e/shchatcontrol remove <id>&7, ou cliquez sur le &c[X] &7d'un message."
+  usage-removeall: "&7&l« &e&lSH &8&l» &7Tapez &e/shchatcontrol removeall <joueur>&7."
   usage-tab: "&7&l« &e&lSH &8&l» &7Tapez &e/shchatcontrol tab <joueur>&7."
   # {joueur}
   tab-absent: "&7&l« &c&lSH &8&l» &c{joueur} &7n'est pas en ligne."

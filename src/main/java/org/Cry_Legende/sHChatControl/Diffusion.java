@@ -152,6 +152,10 @@ final class Diffusion implements Listener {
                     }
                 }
                 p.sendMessage(c != null ? c : ligne.variante(masque));
+                if (c != null && plugin.absences().absent(p)) {
+                    plugin.absences().garder(p.getUniqueId(),
+                            new Absences.Manque(id, auteur.getUniqueId(), c, System.currentTimeMillis()));
+                }
                 recus.add(p.getUniqueId());
             }
             if (auteurLit) {

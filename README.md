@@ -23,6 +23,9 @@ Tout ce que les joueurs lisent et écrivent dans le chat :
   message : le chat part en privé), l'heure au survol et le clic pour répondre, l'avertissement quand le destinataire est
   AFK, le joueur hors ligne ou caché à qui l'on propose un `/mail`, le refus pour un joueur muet par LiteBans quel que
   soit l'alias ;
+- **le retour d'AFK** : un joueur AFK revoit à son retour les messages privés et les mentions reçus entre-temps, sous un
+  titre, avec leur ancienneté et le même clic pour répondre (dix au plus, le reste compté). Un message retiré ou d'un
+  joueur ignoré entre-temps ne revient pas ; rien n'est gardé après une déconnexion ;
 - **les mentions** : un pseudo entier écrit dans le chat est mis en avant chez ce joueur, avec un son, et chez l'auteur du
   message, sans le son ; les autres lisent le message normal, et un joueur caché n'est jamais mentionné ;
 - **les mots-clés** de `mots-cles.yml`, dans le chat et les messages privés : `[item]` montre l'objet tenu en main (son
@@ -58,6 +61,11 @@ Tout ce que les joueurs lisent et écrivent dans le chat :
   « :p »). Une commande relancée passe par les mêmes contrôles qu'une commande tapée.
 
 ### Le bouton [X] du staff
+
+Après un clic sur [X], « Message retiré » propose « Retirer ses 6 autres messages » (le vrai nombre) : ils partent d'un
+coup, chaque joueur ne voit son chat renvoyé qu'une fois. `/shchatcontrol removeall <joueur>` fait la même chose pour un
+joueur déjà parti. Qui a retiré quoi, avec les textes, reste dans la console et dans le journal de SHLogs
+(`retrait.journal-commande`). Seuls les 300 derniers messages du chat peuvent être retirés (`retrait.memoire-messages`).
 
 Chaque joueur garde sur sa connexion ses dernières lignes de chat, telles qu'elles sont parties (survols d'objets
 compris) : une simple référence par ligne. Retirer un message vide le chat de ceux qui l'ont reçu puis leur renvoie leurs
@@ -115,6 +123,7 @@ Le plugin se charge avant `Essentials` pour que `/msg`, `/r`, `/tell`… soient 
 | `/shchatcontrol reload` | — | Recharger les six fichiers. | `shchatcontrol.admin.reload` |
 | `/shchatcontrol tab [joueur]` | — | Dire quel groupe de `tab.yml` reçoit un joueur. | `shchatcontrol.admin.tab` |
 | `/shchatcontrol remove <id>` | — | Retirer un message du chat de tous (le bouton [X]). | `shchatcontrol.admin.remove` |
+| `/shchatcontrol removeall <joueur>` | — | Retirer tous les messages récents d'un joueur. | `shchatcontrol.admin.remove` |
 | `/shchatcontrol objet <id>` | — | Ouvrir l'aperçu d'un objet montré dans le chat (lancée par le clic sur un `[item]`). | `shchatcontrol.objet` |
 
 ## Permissions

@@ -41,6 +41,8 @@ public final class SHChatControl extends JavaPlugin {
     private Completions completions;
     private CommandesVisibles commandesVisibles;
     private Nettoyage nettoyage;
+    private Absences absences;
+    private final Ignores ignores = new Ignores();
     private Runnable retirerPapi;
 
     @Override
@@ -81,6 +83,14 @@ public final class SHChatControl extends JavaPlugin {
         espion = new Espion(this);
         retraits = new Retraits(this, filRythme);
         apercu = new Apercu(this);
+        absences = new Absences(this);
+        filRythme.scheduleWithFixedDelay(() -> {
+            try {
+                absences.verifier();
+            } catch (Throwable t) {
+                getLogger().log(java.util.logging.Level.WARNING, "Messages reçus pendant une absence non remontrés", t);
+            }
+        }, 1, 1, TimeUnit.SECONDS);
         filRythme.scheduleWithFixedDelay(() -> {
             try {
                 prives.inactives();
@@ -103,6 +113,7 @@ public final class SHChatControl extends JavaPlugin {
         pm.registerEvents(new Arrivees(this), this);
         pm.registerEvents(new Regles(this), this);
         pm.registerEvents(apercu, this);
+        pm.registerEvents(absences, this);
         completions = new Completions(this, filRythme);
         pm.registerEvents(completions, this);
         if (couleurGrade != null) {
@@ -235,6 +246,14 @@ public final class SHChatControl extends JavaPlugin {
 
     MotsCles motsCles() {
         return motsCles;
+    }
+
+    Absences absences() {
+        return absences;
+    }
+
+    Ignores ignores() {
+        return ignores;
     }
 
     Apercu apercu() {

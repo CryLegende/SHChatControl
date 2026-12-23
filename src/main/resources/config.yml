@@ -28,6 +28,8 @@
 #   /shchatcontrol reload      Recharge les six fichiers.
 #   /shchatcontrol tab <joueur>  Dit quel groupe de tab.yml reçoit ce joueur.
 #   /shchatcontrol remove <id> Retire un message du chat de tous ceux qui l'ont reçu (le bouton [X] du chat).
+#   /shchatcontrol removeall <joueur>  Retire d'un coup tous ses messages récents, même s'il est parti (le bouton
+#                              proposé après un [X]). Permission shchatcontrol.admin.remove.
 #   /shchatcontrol objet <id>  Ouvre l'aperçu d'un objet montré dans le chat (lancée par le clic sur un [item]).
 #
 # Permissions :
@@ -138,8 +140,16 @@ retrait:
   joueurs-par-tick: 10
   # Lignes vides envoyées avant de renvoyer le chat, pour pousser l'ancien hors de l'écran.
   lignes-vides: 100
-  # Secondes, après le message, pendant lesquelles ses lignes sont cherchées dans l'historique d'un joueur.
-  fenetre-secondes: 10
+  # Commande de console qui garde la trace d'un retrait ({ligne} : qui a retiré quoi, avec le texte). Ignorée si la
+  # commande n'existe pas sur le serveur (la console du serveur garde la ligne dans tous les cas). Vide : console seule.
+  journal-commande: "shlogs SHChatControl Retraits {ligne}"
+
+absence:
+  # true : un joueur AFK (messages-prives.afk-placeholder) revoit à son retour les messages privés et les mentions reçus
+  # entre-temps, avec leur ancienneté. Rien s'il n'a rien reçu ; rien non plus s'il se déconnecte.
+  actif: true
+  # Messages remontrés au plus, les derniers. Les plus anciens sont seulement comptés.
+  messages-affiches: 10
 
 espion:
   # Livres signés récents qu'un espion peut encore ouvrir en cliquant.

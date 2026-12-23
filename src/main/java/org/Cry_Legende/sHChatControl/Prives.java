@@ -230,9 +230,12 @@ final class Prives implements Listener {
                 reponses.put(destinataire.getUniqueId(), new Correspondant(p.getUniqueId(), p.getName()));
             }
         }
-        if (!r.afkPlaceholder.isEmpty()
-                && Gabarit.placeholder(plugin, destinataire, r.afkPlaceholder).strip().equalsIgnoreCase(r.afkValeur)) {
+        if (plugin.absences().estAfk(destinataire, r)) {
             t.envoyer(emetteur, "mp.afk", "joueur", destinataire.getName());
+            if (r.absence && recu != null) {
+                plugin.absences().garder(destinataire.getUniqueId(), new Absences.Manque(null,
+                        emetteur instanceof Player p ? p.getUniqueId() : null, recu, System.currentTimeMillis()));
+            }
         }
     }
 }
