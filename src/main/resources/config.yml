@@ -56,6 +56,8 @@
 # Ce que le plugin fait aussi :
 #   - une commande mal tapée (« /SHOP », « / shop », « /spawn, », « /sho ») est relancée sous sa bonne forme, et
 #     « :shop » écrit dans le chat lance /shop sans être montré (section commandes-ratees plus bas) ;
+#   - une commande citée dans un message du serveur, quel que soit le plugin qui l'écrit, se clique (section
+#     commandes-citees plus bas) ;
 #   - la liste des commandes que le jeu propose à chaque joueur est réduite à celles de son groupe (tab.yml) et renvoyée
 #     quand son groupe change ;
 #   - les messages du jeu d'arrivée, de départ, d'expulsion et de mort sont coupés ;
@@ -174,6 +176,142 @@ morts:
   couper-message-du-jeu: true
   # Un joueur tué par un autre est annoncé dans la barre d'action de tous (texte mort.tue-par-joueur).
   tue-par-joueur-barre-action: true
+
+# Commandes citées dans les messages du serveur, quel que soit le plugin qui les écrit (« +50 SHCoins (/money) », « ouvrez
+# /settings ») : elles deviennent cliquables. Ce qu'un joueur écrit dans le chat ou en privé n'est pas concerné (mots-cles.yml).
+# Survols : messages.yml, survol-commande et survol-commande-ecrite.
+commandes-citees:
+  # false : les commandes citées restent du texte.
+  actif: true
+  # Lancées dès le clic, sans la question « voulez-vous vraiment l'exécuter ? » que le jeu pose pour une commande absente de la
+  # liste Tab : n'y mettre que ce qui ouvre un menu, un lien ou un lieu, ou change un réglage de celui qui clique. « warp * » :
+  # suivie d'un mot quelconque. Une autre commande que le joueur voit avec Tab s'écrit dans sa barre de chat, et il l'envoie.
+  lancer:
+    - menu
+    - is
+    - is go
+    - is members
+    - is acces
+    - is perms
+    - is permissions
+    - is settings
+    - is up
+    - is upgrade
+    - is upgrades
+    - is bank
+    - is level
+    - is top
+    - is warps
+    - is values
+    - is counts
+    - is visitors
+    - is info
+    - is biome
+    - is leave
+    - is reset
+    - is help
+    - spawn
+    - warp
+    - warp *
+    - warps
+    - home
+    - homes
+    - quest
+    - quetes
+    - daily
+    - vote
+    - jobs
+    - jobs shop
+    - shop
+    - sell
+    - vendre
+    - rachat
+    - hdv
+    - shopsjoueurs
+    - ventes
+    - csn
+    - csn history
+    - money
+    - bal
+    - tokens
+    - exp
+    - network
+    - flocons
+    - pieces
+    - event
+    - events
+    - koth
+    - cargaison
+    - tournois
+    - noel
+    - sapin
+    - calendrier
+    - carte
+    - paques
+    - printemps
+    - hiver
+    - jeux
+    - halloween
+    - guide
+    - jake
+    - box
+    - pandore
+    - kit
+    - kits
+    - grades
+    - titre
+    - titres
+    - pet
+    - pets
+    - part
+    - particules
+    - cosm
+    - deco
+    - sprays
+    - codex
+    - coll
+    - collections
+    - classement
+    - playtime
+    - pt
+    - limites
+    - generateur
+    - gen
+    - enchanter
+    - enchant
+    - void
+    - worldedit
+    - pages
+    - settings
+    - conseil
+    - visuels
+    - cstoggle
+    - tpdrops
+    - snow
+    - zone
+    - zone copie
+    - mail
+    - liaison
+    - discord
+    - site
+    - store
+    - store tokens
+    - regles
+    - liens
+    - profil
+    - fastlogin
+    - signaler
+    - skyhand
+    - einpc
+    - slots
+    - bar
+    - bar stats
+    - cookies
+    - jumps
+    - echange
+    - echange historique
+    - echange couper
+    - duel
 
 commandes-ratees:
   # true : quand le serveur ne connaît pas une commande tapée par un joueur et que sa bonne forme est évidente

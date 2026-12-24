@@ -7,6 +7,7 @@ import io.netty.channel.ChannelPipeline;
 import io.netty.channel.ChannelPromise;
 
 import java.util.Set;
+import java.util.function.UnaryOperator;
 
 /**
  * Les dernières lignes de chat reçues par un joueur, telles qu'elles sont parties (survols d'objets compris), gardées
@@ -23,17 +24,20 @@ final class Historique extends ChannelOutboundHandlerAdapter {
 
     private final Object[] paquets;
     private final long[] instants;
+    /** Passage d'une ligne avant son départ (commandes citées rendues cliquables). */
+    private final UnaryOperator<Object> avantDepart;
     private int fin;
     private int taille;
     private ChannelHandlerContext contexte;
 
-    private Historique(int capacite) {
+    private Historique(int capacite, UnaryOperator<Object> avantDepart) {
+        this.avantDepart = avantDepart;
         this.paquets = new Object[capacite];
         this.instants = new long[capacite];
     }
 
     /** Pose l'historique sur la connexion (sans effet s'il y est déjà). Faux si la connexion n'a pas d'encodeur. */
-    static boolean poser(Channel canal, int capacite) {
+    static boolean poser(Channel canal, int capacite, UnaryOperator<Object> avantDepart) {
         ChannelPipeline p = canal.pipeline();
         if (p.get(NOM) != null) {
             return true;
@@ -42,7 +46,7 @@ final class Historique extends ChannelOutboundHandlerAdapter {
             return false;
         }
         try {
-            p.addAfter(ENCODEUR, NOM, new Historique(capacite));
+            p.addAfter(ENCODEUR, NOM, new Historique(capacite, avantDepart));
             return true;
         } catch (IllegalArgumentException | java.util.NoSuchElementException e) {
             return p.get(NOM) != null;
@@ -71,6 +75,7 @@ final class Historique extends ChannelOutboundHandlerAdapter {
     @Override
     public void write(ChannelHandlerContext ctx, Object msg, ChannelPromise promise) throws Exception {
         if (Reseau.chat(msg)) {
+            msg = avantDepart.apply(msg);
             paquets[fin] = msg;
             instants[fin] = System.nanoTime();
             fin = (fin + 1) % paquets.length;

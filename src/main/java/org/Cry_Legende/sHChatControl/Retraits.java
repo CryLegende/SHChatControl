@@ -67,10 +67,14 @@ final class Retraits implements Listener {
             return;
         }
         Channel c = Reseau.canal(p);
-        if (c != null) {
-            Repetitions.poser(c, () -> plugin.reglages().repetitions);
+        if (c == null) {
+            return;
         }
-        if (c != null && !Historique.poser(c, plugin.reglages().historiqueParJoueur)) {
+        Repetitions.poser(c, () -> plugin.reglages().repetitions);
+        boolean parServeur = plugin.clicsParServeur(p);
+        UUID id = p.getUniqueId();
+        if (!Historique.poser(c, plugin.reglages().historiqueParJoueur,
+                paquet -> Reseau.citer(paquet, plugin.citees(), parServeur, plugin.commandesVues(id)))) {
             plugin.getLogger().warning("Connexion de " + p.getName() + " sans encodeur : son chat ne garde pas d'historique.");
         }
     }

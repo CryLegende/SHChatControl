@@ -40,6 +40,9 @@ public final class SHChatControl extends JavaPlugin {
     private CouleurGrade couleurGrade;
     private Completions completions;
     private CommandesVisibles commandesVisibles;
+    private CommandesRatees commandesRatees;
+    private volatile Citees citees;
+    private boolean viaVersion;
     private Nettoyage nettoyage;
     private Absences absences;
     private final Ignores ignores = new Ignores();
@@ -58,6 +61,7 @@ public final class SHChatControl extends JavaPlugin {
             reglages = lireReglages();
             textes = new Textes(charger("messages.yml"));
             motsCles.appliquer(MotsCles.lire(lire("mots-cles.yml")));
+            citees = lireCitees();
         } catch (RuntimeException e) {
             getLogger().severe("Configuration invalide, plugin désactivé. " + e.getMessage());
             getServer().getPluginManager().disablePlugin(this);
@@ -65,6 +69,7 @@ public final class SHChatControl extends JavaPlugin {
         }
         PluginManager pm = getServer().getPluginManager();
         papi = pm.isPluginEnabled("PlaceholderAPI");
+        viaVersion = pm.isPluginEnabled("ViaVersion");
         if (pm.isPluginEnabled("LuckPerms")) {
             couleurGrade = new CouleurGrade(this);
             pm.registerEvents(couleurGrade, this);
@@ -100,7 +105,7 @@ public final class SHChatControl extends JavaPlugin {
         }, 30, 30, TimeUnit.SECONDS);
 
         // en premier : un « :shop » du chat est retiré avant que les autres écoutes du chat le voient
-        CommandesRatees commandesRatees = new CommandesRatees(this);
+        commandesRatees = new CommandesRatees(this);
         pm.registerEvents(commandesRatees, this);
         commandesVisibles = new CommandesVisibles(this);
         pm.registerEvents(commandesVisibles, this);
@@ -113,6 +118,7 @@ public final class SHChatControl extends JavaPlugin {
         pm.registerEvents(new Arrivees(this), this);
         pm.registerEvents(new Regles(this), this);
         pm.registerEvents(apercu, this);
+        pm.registerEvents(new Clics(this), this);
         pm.registerEvents(absences, this);
         completions = new Completions(this, filRythme);
         pm.registerEvents(completions, this);
@@ -183,6 +189,7 @@ public final class SHChatControl extends JavaPlugin {
             reglages = r;
             textes = t;
             motsCles.appliquer(m);
+            citees = lireCitees();
             r.tab.declarer(getServer().getPluginManager());
             auteurs.toutOublier();
         } catch (RuntimeException e) {
@@ -269,6 +276,29 @@ public final class SHChatControl extends JavaPlugin {
             return message;
         }
         return Couleurs.lire(texte);
+    }
+
+    /** Les commandes citées par le serveur, ou null si « commandes-citees » est coupé. */
+    Citees citees() {
+        return citees;
+    }
+
+    /** Ce que ce joueur voit avec Tab, ou null si on ne le sait pas encore. */
+    java.util.Set<String> commandesVues(java.util.UUID id) {
+        return commandesRatees == null ? null : commandesRatees.vues(id);
+    }
+
+    /** Depuis la 1.21.6 (771), le jeu pose une question avant une commande qu'il ne connaît pas : le clic passe par le serveur. */
+    boolean clicsParServeur(Player p) {
+        int protocole = viaVersion ? ViaSupport.protocole(p) : 0;
+        return protocole <= 0 || protocole >= 771;
+    }
+
+    private Citees lireCitees() {
+        java.util.List<String> lancer = reglages.citees;
+        return lancer == null ? null : new Citees(lancer, new Citees.Survols(
+                c -> Couleurs.lire(textes.texte("survol-commande", "commande", c)),
+                c -> Couleurs.lire(textes.texte("survol-commande-ecrite", "commande", c))));
     }
 
     private Reglages lireReglages() {

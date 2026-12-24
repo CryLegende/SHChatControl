@@ -54,6 +54,11 @@ Tout ce que les joueurs lisent et écrivent dans le chat :
   seulement quand son groupe change (permissions, monde) ou après un reload. Une commande absente de la liste reste
   utilisable si le joueur y a droit ; `shchatcontrol.bypass.tab` voit tout. La commande `/shchatcontrol` n'est proposée
   qu'à qui peut en utiliser une sous-commande ;
+- **les commandes citées par le serveur** : « +50 SHCoins (/money) » ou « ouvrez /settings », écrit par n'importe quel plugin,
+  se clique (`commandes-citees` de `config.yml`). Une commande sans risque, de la liste `lancer`, part dès le clic ; une autre,
+  que le joueur voit avec Tab, s'écrit dans sa barre de chat. Depuis la 1.21.6 le jeu demande une confirmation avant une
+  commande absente de sa liste Tab : le clic d'une commande de la liste passe alors par le serveur, sans question, même quand
+  un autre plugin l'avait posé. Ce qu'un joueur écrit dans le chat ou en privé n'est jamais touché ;
 - **les commandes mal tapées**, sans que le joueur s'en aperçoive : « /SHOP », « / shop », « /spawn, » ou « //shop » sont
   relancées sous leur bonne forme ; une faute de frappe (« /sho », « /sapwn ») est corrigée parmi les commandes que le
   joueur voit avec Tab, lancée quand une seule correspond, sinon proposée à la place de « Commande inconnue » ; quand rien n'y ressemble, `commandes-ratees.aucune`

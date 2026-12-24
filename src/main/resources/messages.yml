@@ -12,6 +12,8 @@
 
 # Survol d'une [/commande] cliquable. {commande}
 survol-commande: "&7Cliquez pour lancer &e{commande}"
+# Survol d'une commande citée que le clic écrit dans la barre de chat (config.yml, commandes-citees). {commande}
+survol-commande-ecrite: "&7Cliquez pour écrire &e{commande}"
 refus: "&7Commande inconnue, essayez autre chose."
 joueur-seulement: "&7&l« &c&lSH &8&l» &7Commande réservée aux joueurs en jeu."
 

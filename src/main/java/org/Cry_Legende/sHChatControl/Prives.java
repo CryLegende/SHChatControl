@@ -198,7 +198,8 @@ final class Prives implements Listener {
                 corps = plugin.motsCles().remplacer(p, corps);
             }
         }
-        Map<String, Component> inserts = Map.of("message", corps);
+        // le texte d'un joueur : ses « /commandes » ne deviennent pas cliquables d'elles-mêmes (Citees)
+        Map<String, Component> inserts = Map.of("message", Component.textOfChildren(corps, Ligne.JOUEUR));
         Component envoye = t.composant("mp.envoye", valeurs, inserts);
         Component recu = t.composant("mp.recu", valeurs, inserts);
         if (envoye != null) {

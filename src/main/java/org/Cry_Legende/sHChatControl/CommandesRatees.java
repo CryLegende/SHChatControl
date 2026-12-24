@@ -62,6 +62,11 @@ final class CommandesRatees implements Listener {
         this.visibles.put(e.getPlayer().getUniqueId(), Set.copyOf(s));
     }
 
+    /** Les commandes que ce joueur voit avec Tab, ou null si on ne les a pas encore. */
+    Set<String> vues(UUID id) {
+        return this.visibles.get(id);
+    }
+
     @EventHandler(priority = EventPriority.MONITOR)
     public void depart(PlayerQuitEvent e) {
         UUID id = e.getPlayer().getUniqueId();

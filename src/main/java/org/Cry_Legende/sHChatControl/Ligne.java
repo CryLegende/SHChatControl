@@ -18,6 +18,8 @@ final class Ligne {
     static final String MARQUE = "shcc:";
     /** Caractère de largeur nulle : la marque n'occupe aucune place dans la ligne. */
     static final char INVISIBLE = '\u200C';
+    /** Dans une ligne sans retrait possible (message privé) : son texte est celui d'un joueur. */
+    static final Component JOUEUR = Component.text(String.valueOf(INVISIBLE));
 
     private final Auteurs.Rendu rendu;
     private final Component message;

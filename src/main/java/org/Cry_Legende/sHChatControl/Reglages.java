@@ -151,6 +151,9 @@ final class Reglages {
 
     final Tab tab;
 
+    /** Section commandes-citees : les commandes lancées dès le clic ; null si c'est coupé. */
+    final List<String> citees;
+
     private Reglages(YamlConfiguration config, YamlConfiguration chat, YamlConfiguration regles, YamlConfiguration tab) {
         Map<String, String> cat = new LinkedHashMap<>();
         ConfigurationSection c = config.getConfigurationSection("categories");
@@ -352,6 +355,7 @@ final class Reglages {
         }
         this.regles = List.copyOf(rs);
         this.tab = Tab.lire(tab);
+        this.citees = config.getBoolean("commandes-citees.actif", true) ? vide(liste(config, "commandes-citees.lancer")) : null;
     }
 
     private static final Map<String, ClickEvent.Action> ACTIONS = new LinkedHashMap<>();

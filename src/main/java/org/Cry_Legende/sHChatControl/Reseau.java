@@ -11,6 +11,7 @@ import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.util.List;
 import java.util.Set;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -27,7 +28,8 @@ final class Reseau {
     /** Tout ce qui a été résolu, publié d'un bloc. */
     private record Acces(Method poignee, Field connexionJeu, Field connexion, Field canal, Class<?> systeme, Class<?> deguise,
                          MethodHandle surcouche, MethodHandle contenuSysteme, MethodHandle contenuDeguise,
-                         MethodHandle versAdventure, MethodHandle versJeu, MethodHandle texteVisible, MethodHandle paquetSysteme) {
+                         MethodHandle versAdventure, MethodHandle versJeu, MethodHandle texteVisible, MethodHandle paquetSysteme,
+                         Class<?> enveloppe, MethodHandle style, MethodHandle clic, MethodHandle suite) {
     }
 
     private static volatile Acces acces;
@@ -68,13 +70,27 @@ final class Reseau {
                     l.unreflect(paper.getMethod("asVanilla", Component.class)).asType(MethodType.methodType(Object.class, Component.class)),
                     l.unreflect(composant.getMethod("getString")).asType(MethodType.methodType(String.class, Object.class)),
                     l.unreflectConstructor(systeme.getConstructor(composant, boolean.class))
-                            .asType(MethodType.methodType(Object.class, Object.class, boolean.class)));
+                            .asType(MethodType.methodType(Object.class, Object.class, boolean.class)),
+                    enveloppe(cl),
+                    l.unreflect(composant.getMethod("getStyle")).asType(MethodType.methodType(Object.class, Object.class)),
+                    l.unreflect(Class.forName("net.minecraft.network.chat.Style", false, cl).getMethod("getClickEvent"))
+                            .asType(MethodType.methodType(Object.class, Object.class)),
+                    l.unreflect(composant.getMethod("getSiblings")).asType(MethodType.methodType(List.class, Object.class)));
             preparerCommande(l, cl, log);
             return true;
         } catch (Throwable t) {
             echec = true;
             log.log(Level.WARNING, "Connexions des joueurs inaccessibles : le retrait des messages du chat ([X]) est coupé", t);
             return false;
+        }
+    }
+
+    /** Le texte Adventure que Paper met tel quel dans un paquet ; null si le serveur ne l'a plus sous ce nom. */
+    private static Class<?> enveloppe(ClassLoader cl) {
+        try {
+            return Class.forName("io.papermc.paper.adventure.AdventureComponent", false, cl);
+        } catch (ClassNotFoundException e) {
+            return null;
         }
     }
 
@@ -159,6 +175,40 @@ final class Reseau {
         } catch (Throwable t) {
             return false;
         }
+    }
+
+    /** La même ligne avec ses commandes citées cliquables ; le même paquet quand elle n'en cite aucune. */
+    static Object citer(Object paquet, Citees citees, boolean parServeur, Set<String> vues) {
+        Acces a = acces;
+        if (a == null || citees == null || paquet.getClass() != a.systeme) {
+            return paquet;
+        }
+        try {
+            Object contenu = a.contenuSysteme.invokeExact(paquet);
+            // un texte du jeu coûte une conversion : seulement s'il porte un « / » ou un clic
+            if (contenu == null || (a.enveloppe == null || contenu.getClass() != a.enveloppe)
+                    && ((String) a.texteVisible.invokeExact(contenu)).indexOf('/') < 0 && !(parServeur && clic(a, contenu))) {
+                return paquet;
+            }
+            Component avant = (Component) a.versAdventure.invokeExact(contenu);
+            Component apres = citees.rendre(avant, parServeur, vues);
+            return apres == avant ? paquet : paquet(apres);
+        } catch (Throwable t) {
+            return paquet;
+        }
+    }
+
+    /** Un morceau de ce texte du jeu se clique. */
+    private static boolean clic(Acces a, Object texte) throws Throwable {
+        if (a.clic.invokeExact((Object) a.style.invokeExact(texte)) != null) {
+            return true;
+        }
+        for (Object suite : (List<?>) a.suite.invokeExact(texte)) {
+            if (clic(a, suite)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Une ligne de chat toute faite, prête à écrire sur la connexion. */
