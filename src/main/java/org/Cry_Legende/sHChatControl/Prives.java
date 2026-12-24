@@ -4,6 +4,7 @@ import io.papermc.paper.event.player.AsyncChatEvent;
 import net.kyori.adventure.sound.Sound;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
+import org.Cry_Legende.sHChatControl.api.Conversations;
 import org.Cry_Legende.sHChatControl.api.MessagePriveEvent;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
@@ -110,10 +111,12 @@ final class Prives implements Listener {
                 return false;
             }
             e.setCancelled(true);
+            Conversations.prise(e, c.nom);
             plugin.textes().envoyer(auteur, "mp.conversation-retenue", "joueur", c.nom);
             return true;
         }
         e.setCancelled(true);
+        Conversations.prise(e, c.nom);
         Player cible = Bukkit.getPlayer(c.cible);
         if (cible == null || !visible(auteur, cible)) {
             conversations.remove(auteur.getUniqueId(), c);
