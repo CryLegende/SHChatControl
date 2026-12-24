@@ -75,7 +75,8 @@
 #     shchatcontrol.spy.<type>), « non » sinon.
 #
 # Un reload valide les six fichiers avant de les appliquer : si l'un est invalide, rien ne change et le message
-# donne le fichier et l'erreur. Au démarrage du serveur, un fichier invalide laisse la place à celui du jar et la console le dit.
+# donne le fichier et l'erreur. Au démarrage du serveur, un fichier invalide laisse la place à celui du jar et la console le dit ;
+# un regles.yml invalide, aux dernières règles valides.
 # Les noms et alias des commandes demandent un redémarrage.
 # ======================================================================== #
 

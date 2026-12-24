@@ -165,7 +165,8 @@ Le plugin se charge avant `Essentials` pour que `/msg`, `/r`, `/tell`… soient 
 ## Configuration
 
 Fichiers par défaut, avec des valeurs d'exemple. Un fichier faux annule un `/shchatcontrol reload` (rien ne change) ; au démarrage
-du serveur, celui du jar le remplace jusqu'à sa correction. Cliquez sur un fichier pour l'ouvrir :
+du serveur, celui du jar le remplace jusqu'à sa correction (un `regles.yml` faux laisse la place aux dernières règles valides).
+Cliquez sur un fichier pour l'ouvrir :
 
 <pre>
 plugins/SHChatControl/

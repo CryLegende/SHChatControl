@@ -1,5 +1,6 @@
 package org.Cry_Legende.sHChatControl;
 
+import org.Cry_Legende.socle.Ecriture;
 import org.Cry_Legende.socle.FichierConfig;
 import org.Cry_Legende.socle.Socle;
 import org.Cry_Legende.socle.ViaSupport;
@@ -12,6 +13,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.java.JavaPlugin;
 
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
@@ -40,6 +42,12 @@ public final class SHChatControl extends JavaPlugin {
         FICHIERS.put("mots-cles.yml", new String[]{"mots-cles"});
         FICHIERS.put("tab.yml", new String[]{"groupes"});
     }
+
+    /**
+     * Les dernières règles valides. Elles restent quand regles.yml est faux au démarrage : celui du jar rouvrirait presque toutes les
+     * commandes que le serveur refuse.
+     */
+    private static final String REGLES_VALIDES = "data/regles-valides.yml";
 
     private static final String PERM_COULEURS = "shchatcontrol.couleurs";
 
@@ -194,6 +202,7 @@ public final class SHChatControl extends JavaPlugin {
                 lus.put(nom, lire(nom));
             }
             appliquer(lus);
+            garderLesRegles(lus.get("regles.yml"));
         } catch (FichierFaux e) {
             textes.envoyer(s, "admin.reload-erreur", "fichier", e.fichier, "erreur", e.getMessage());
             return;
@@ -207,7 +216,7 @@ public final class SHChatControl extends JavaPlugin {
 
     /**
      * Au démarrage, un fichier faux laisse la place à celui du jar jusqu'à sa correction : une faute de frappe ne coupe ni le chat, ni
-     * les messages privés, ni les règles de commandes des autres fichiers.
+     * les messages privés, ni les règles de commandes. Un regles.yml faux laisse d'abord la place aux dernières règles valides.
      */
     private void lireAuDemarrage() {
         Map<String, YamlConfiguration> lus = new HashMap<>();
@@ -222,6 +231,9 @@ public final class SHChatControl extends JavaPlugin {
         while (true) {
             try {
                 appliquer(lus);
+                if (!duJar.contains(REGLES_VALIDES)) {
+                    garderLesRegles(lus.get("regles.yml"));
+                }
                 return;
             } catch (FichierFaux e) {
                 remplacer(lus, duJar, e);
@@ -231,6 +243,18 @@ public final class SHChatControl extends JavaPlugin {
 
     private void remplacer(Map<String, YamlConfiguration> lus, Set<String> duJar, FichierFaux e) {
         String nom = e.fichier;
+        if (nom.equals("regles.yml") && duJar.add(REGLES_VALIDES)) {
+            try {
+                YamlConfiguration valides = new YamlConfiguration();
+                valides.load(new File(getDataFolder(), REGLES_VALIDES));
+                lus.put(nom, valides);
+                getLogger().severe("regles.yml est faux (" + e.getMessage()
+                        + ") : les dernières règles valides restent jusqu'à sa correction, puis /shchatcontrol reload.");
+                return;
+            } catch (IOException | InvalidConfigurationException aucune) {
+                // ce serveur n'a pas encore eu de règles valides : celles du jar
+            }
+        }
         if (!duJar.add(nom)) {
             // le fichier du jar ne va pas avec les catégories du serveur : elles viennent aussi du jar
             nom = "config.yml";
@@ -241,6 +265,16 @@ public final class SHChatControl extends JavaPlugin {
         lus.put(nom, YamlConfiguration.loadConfiguration(new InputStreamReader(getResource(nom), StandardCharsets.UTF_8)));
         getLogger().severe(e.fichier + " est faux (" + e.getMessage() + ") : " + nom
                 + " du jar est utilisé jusqu'à sa correction, puis /shchatcontrol reload.");
+    }
+
+    private void garderLesRegles(YamlConfiguration regles) {
+        try {
+            Ecriture.ecrire(getDataFolder().toPath().resolve(REGLES_VALIDES),
+                    "# Écrit par le plugin : les dernières règles valides, pour un démarrage où regles.yml serait faux. Tout se règle dans regles.yml.\n"
+                            + regles.saveToString());
+        } catch (IOException e) {
+            getLogger().warning(REGLES_VALIDES + " non écrit (" + e.getMessage() + ") : un regles.yml faux au prochain démarrage rouvrirait des commandes.");
+        }
     }
 
     /** Construit tout d'après ces fichiers, puis remplace les anciens réglages. */
