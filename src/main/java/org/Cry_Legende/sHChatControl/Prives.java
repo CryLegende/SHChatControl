@@ -54,6 +54,13 @@ final class Prives implements Listener {
     Prives(SHChatControl plugin, ExecutorService fil) {
         this.plugin = plugin;
         this.fil = fil;
+        Conversations.source(this::enCours);
+    }
+
+    /** Le correspondant de ce joueur : sa conversation est ouverte, ou elle vient de se fermer et sa prochaine ligne sera retenue. */
+    private String enCours(UUID joueur) {
+        Conversation c = conversations.get(joueur);
+        return c != null && (c.fermee == 0 || System.currentTimeMillis() - c.fermee <= plugin.reglages().conversationRetenueMillis) ? c.nom : null;
     }
 
     /** Le joueur en ligne de ce pseudo exact que « qui » peut voir (un joueur caché compte comme hors ligne), sinon null. */
@@ -161,6 +168,7 @@ final class Prives implements Listener {
             }
         });
         conversations.clear();
+        Conversations.source(null);
     }
 
     @EventHandler(priority = EventPriority.MONITOR)

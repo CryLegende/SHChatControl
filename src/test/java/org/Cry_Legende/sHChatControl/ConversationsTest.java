@@ -6,6 +6,7 @@ import org.Cry_Legende.sHChatControl.api.Conversations;
 import org.junit.jupiter.api.Test;
 
 import java.util.Set;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -23,5 +24,16 @@ class ConversationsTest {
         Conversations.prise(prive, "Steve");
         assertEquals("Steve", Conversations.destinataire(prive));
         assertNull(Conversations.destinataire(autre));
+    }
+
+    @Test
+    void laConversationEnCoursSeLitAvantLeMessage() {
+        UUID steve = new UUID(0, 1);
+        assertNull(Conversations.enCours(steve), "plugin pas encore démarré");
+        Conversations.source(joueur -> joueur.equals(steve) ? "Alex" : null);
+        assertEquals("Alex", Conversations.enCours(steve));
+        assertNull(Conversations.enCours(new UUID(0, 2)));
+        Conversations.source(null);
+        assertNull(Conversations.enCours(steve));
     }
 }

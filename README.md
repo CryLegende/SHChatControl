@@ -103,7 +103,8 @@ Quatre évènements, appelés hors du fil principal (paquet `org.Cry_Legende.sHC
 
 Le plugin n'annule jamais un message normal de l'évènement de chat de Paper : un plugin qui l'écoute plus tard le voit
 passer. Un message écrit pendant une conversation privée (`/mp <joueur>` sans message) est, lui, annulé :
-`Conversations.destinataire(evenement)` donne alors le pseudo de celui à qui il était destiné, `null` sinon.
+`Conversations.destinataire(evenement)` donne alors le pseudo de celui à qui il était destiné, `null` sinon. Un plugin qui
+lit le chat avant celui-ci (un filtre) demande `Conversations.enCours(joueur)`.
 
 Deux placeholders PlaceholderAPI. `%shchatcontrol_espion%` vaut `oui` quand le joueur espionne (espion allumé et au moins une permission `shchatcontrol.spy.<type>`), `non` sinon. `%shchatcontrol_couleur%` : la couleur du grade du joueur, c'est-à-dire la dernière
 couleur de son préfixe LuckPerms (`&c`, `&#rrggbb`), pour colorer son pseudo ailleurs (ligne de chat, tablist, menus,
