@@ -13,7 +13,7 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerQuitEvent;
 
-import java.time.LocalDateTime;
+import java.time.ZonedDateTime;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -214,7 +214,7 @@ final class Prives implements Listener {
         Map<String, String> valeurs = Map.of(
                 "emetteur", nomEmetteur,
                 "destinataire", destinataire.getName(),
-                "heure", r.formatHeure.format(LocalDateTime.now()));
+                "heure", r.formatHeure.format(ZonedDateTime.now()));
         Component corps = Component.text(message);
         if (emetteur instanceof Player p) {
             corps = SHChatControl.couleurs(p, corps, message);

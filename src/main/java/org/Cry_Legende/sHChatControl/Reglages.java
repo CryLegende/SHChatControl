@@ -1,12 +1,17 @@
 package org.Cry_Legende.sHChatControl;
 
+import io.papermc.paper.registry.RegistryAccess;
+import io.papermc.paper.registry.RegistryKey;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.sound.Sound;
 import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.format.Style;
+import org.Cry_Legende.socle.NomsJeu;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 
+import java.time.DateTimeException;
+import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -16,8 +21,9 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.logging.Logger;
 
-/** config.yml, chat.yml et regles.yml lus une fois : un reload remplace l'objet entier. */
+/** config.yml, chat.yml, regles.yml et tab.yml lus une fois : un reload remplace l'objet entier. */
 final class Reglages {
 
     /** Catégorie des joueurs qui n'ont aucune des permissions de « categories ». */
@@ -155,7 +161,7 @@ final class Reglages {
     /** Section commandes-citees : les commandes lancées dès le clic ; null si c'est coupé. */
     final List<String> citees;
 
-    private Reglages(YamlConfiguration config, YamlConfiguration chat, YamlConfiguration regles, YamlConfiguration tab) {
+    private Reglages(YamlConfiguration config, YamlConfiguration chat, YamlConfiguration regles, YamlConfiguration tab, Logger log) {
         Map<String, String> cat = new LinkedHashMap<>();
         ConfigurationSection c = config.getConfigurationSection("categories");
         if (c != null) {
@@ -174,7 +180,7 @@ final class Reglages {
 
         mentions = config.getBoolean("mentions.actif", true);
         styleMention = Couleurs.style(config.getString("mentions.style", "&e&l"));
-        sonMention = son(config.getConfigurationSection("mentions.son"));
+        sonMention = son(config, "mentions.son", log);
         mentionLongueurMin = Math.max(1, config.getInt("mentions.longueur-minimum", 3));
         mentionVueParAuteur = config.getBoolean("mentions.auteur-voit-ses-mentions", true);
 
@@ -183,7 +189,7 @@ final class Reglages {
         completion = config.getBoolean("completion.actif", true);
         completionTousLesMots = config.getBoolean("completion.tous-les-mots", false);
 
-        sonMp = son(config.getConfigurationSection("messages-prives.son"));
+        sonMp = son(config, "messages-prives.son", log);
         conversationInactiviteMillis = Math.max(0, config.getLong("messages-prives.conversation-inactivite-minutes", 5)) * 60_000L;
         conversationRetenueMillis = Math.max(0, config.getLong("messages-prives.conversation-retenue-secondes", 10)) * 1000L;
         afkPlaceholder = config.getString("messages-prives.afk-placeholder", "");
@@ -211,8 +217,8 @@ final class Reglages {
         tuePvpBarre = config.getBoolean("morts.tue-par-joueur-barre-action", true);
 
         separateurMilliers = config.getString("formats.separateur-milliers", " ");
-        formatDate = DateTimeFormatter.ofPattern(config.getString("formats.date", "dd/MM/yyyy"), Locale.FRANCE);
-        formatHeure = DateTimeFormatter.ofPattern(config.getString("formats.heure", "dd/MM/yyyy 'à' HH:mm"), Locale.FRANCE);
+        formatDate = format(config, "formats.date", "dd/MM/yyyy", log);
+        formatHeure = format(config, "formats.heure", "dd/MM/yyyy 'à' HH:mm", log);
 
         Set<String> repetees = new HashSet<>();
         for (String commande : vide(liste(config, "repetitions.commandes"))) {
@@ -264,13 +270,13 @@ final class Reglages {
         List<String> perms = new ArrayList<>();
         List<Partie> ps = new ArrayList<>();
         ConfigurationSection pss = chat.getConfigurationSection("parties");
-        if (pss == null) {
-            throw new IllegalArgumentException("chat.yml : section « parties » absente");
+        if (pss == null || pss.getKeys(false).isEmpty()) {
+            throw new FichierFaux("chat.yml", "section « parties » absente ou vide");
         }
         for (String nom : pss.getKeys(false)) {
             ConfigurationSection p = pss.getConfigurationSection(nom);
             if (p == null) {
-                throw new IllegalArgumentException("chat.yml : la partie « " + nom + " » n'est pas une section");
+                throw new FichierFaux("chat.yml", "la partie « " + nom + " » n'est pas une section");
             }
             String texte = p.getString("texte", "");
             Set<String> auteurs = null;
@@ -280,7 +286,7 @@ final class Reglages {
                 for (String a : listeAuteurs) {
                     String cle = a.toLowerCase(Locale.ROOT);
                     if (!cle.equals(JOUEUR) && !categories.containsKey(cle)) {
-                        throw new IllegalArgumentException("chat.yml : catégorie « " + a + " » inconnue dans la partie « " + nom + " »");
+                        throw new FichierFaux("chat.yml", "catégorie « " + a + " » inconnue dans la partie « " + nom + " »");
                     }
                     auteurs.add(cle);
                 }
@@ -297,12 +303,12 @@ final class Reglages {
                     bit = perms.size() - 1;
                 }
                 if (bit > 15) {
-                    throw new IllegalArgumentException("chat.yml : plus de 16 permissions de lecteurs différentes");
+                    throw new FichierFaux("chat.yml", "plus de 16 permissions de lecteurs différentes");
                 }
             }
             String fiche = p.getString("fiche", "");
             if (!fiche.isEmpty() && !fiches.containsKey(fiche)) {
-                throw new IllegalArgumentException("chat.yml : fiche « " + fiche + " » inconnue dans la partie « " + nom + " »");
+                throw new FichierFaux("chat.yml", "fiche « " + fiche + " » inconnue dans la partie « " + nom + " »");
             }
             ClickEvent.Action action = null;
             String clic = null;
@@ -327,7 +333,7 @@ final class Reglages {
             for (String nom : rss.getKeys(false)) {
                 ConfigurationSection r = rss.getConfigurationSection(nom);
                 if (r == null) {
-                    throw new IllegalArgumentException("regles.yml : la règle « " + nom + " » n'est pas une section");
+                    throw new FichierFaux("regles.yml", "la règle « " + nom + " » n'est pas une section");
                 }
                 List<String[]> commandes = commandes(r, "commandes");
                 Set<String> espaces = new HashSet<>();
@@ -341,7 +347,7 @@ final class Reglages {
                     }
                 }
                 if (commandes.isEmpty() && espaces.isEmpty()) {
-                    throw new IllegalArgumentException("regles.yml : la règle « " + nom + " » n'a aucune commande ni espace de noms");
+                    throw new FichierFaux("regles.yml", "la règle « " + nom + " » n'a aucune commande ni espace de noms");
                 }
                 Set<String> mondes = null;
                 List<String> listeMondes = liste(r, "mondes");
@@ -369,8 +375,9 @@ final class Reglages {
         ACTIONS.put("copier", ClickEvent.Action.COPY_TO_CLIPBOARD);
     }
 
-    static Reglages lire(YamlConfiguration config, YamlConfiguration chat, YamlConfiguration regles, YamlConfiguration tab) {
-        return new Reglages(config, chat, regles, tab);
+    /** @throws FichierFaux si un des fichiers ne peut pas être appliqué */
+    static Reglages lire(YamlConfiguration config, YamlConfiguration chat, YamlConfiguration regles, YamlConfiguration tab, Logger log) {
+        return new Reglages(config, chat, regles, tab, log);
     }
 
     /** Catégorie d'un auteur : la première permission de « categories » qu'il a, sinon « joueur ». */
@@ -384,19 +391,31 @@ final class Reglages {
     }
 
     /**
-     * Un son de la config (nom, volume, hauteur) ; null si le nom est vide ou « none ». Il porte sa graine : joué hors du
-     * fil principal, il ne tire pas de nombre au hasard sur le joueur.
+     * Un son de config.yml (nom, volume, hauteur) ; null si le nom est vide, « none » ou inconnu du jeu (dit dans la console). Il porte
+     * sa graine : joué hors du fil principal, il ne tire pas de nombre au hasard sur le joueur.
      */
-    static Sound son(ConfigurationSection s) {
-        if (s == null) {
+    private static Sound son(YamlConfiguration config, String chemin, Logger log) {
+        String nom = config.getString(chemin + ".nom", "").strip();
+        org.bukkit.Sound son = nom.equalsIgnoreCase("none") ? null : NomsJeu.son(nom, log, "config.yml, " + chemin + ".nom");
+        if (son == null) {
             return null;
         }
-        String nom = s.getString("nom", "").strip();
-        if (nom.isEmpty() || nom.equalsIgnoreCase("none")) {
-            return null;
+        Key cle = RegistryAccess.registryAccess().getRegistry(RegistryKey.SOUND_EVENT).getKeyOrThrow(son);
+        return Sound.sound().type(cle).source(Sound.Source.MASTER)
+                .volume((float) config.getDouble(chemin + ".volume", 1.0)).pitch((float) config.getDouble(chemin + ".hauteur", 1.0)).seed(0L).build();
+    }
+
+    /** Un format de date de config.yml ; celui de la notice s'il est faux (dit dans la console). */
+    static DateTimeFormatter format(YamlConfiguration config, String chemin, String defaut, Logger log) {
+        String motif = config.getString(chemin, defaut);
+        try {
+            DateTimeFormatter f = DateTimeFormatter.ofPattern(motif, Locale.FRANCE);
+            f.format(ZonedDateTime.now());
+            return f;
+        } catch (IllegalArgumentException | DateTimeException e) {
+            log.warning("config.yml, " + chemin + " : format de date faux « " + motif + " », « " + defaut + " » le remplace.");
+            return DateTimeFormatter.ofPattern(defaut, Locale.FRANCE);
         }
-        return Sound.sound().type(Key.key(nom.toLowerCase(Locale.ROOT))).source(Sound.Source.MASTER)
-                .volume((float) s.getDouble("volume", 1.0)).pitch((float) s.getDouble("hauteur", 1.0)).seed(0L).build();
     }
 
     /** Les commandes d'une règle, découpées en mots. */

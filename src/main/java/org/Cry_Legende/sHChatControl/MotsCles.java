@@ -5,6 +5,7 @@ import net.kyori.adventure.text.TextReplacementConfig;
 import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.event.HoverEvent;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
+import org.Cry_Legende.socle.NomsJeu;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -18,6 +19,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.logging.Logger;
 import java.util.regex.Pattern;
 
 /**
@@ -59,13 +61,13 @@ final class MotsCles {
     }
 
     /** Lit mots-cles.yml ; une erreur garde l'ancien réglage (l'appelant la montre). */
-    static Reglage lire(YamlConfiguration f) {
+    static Reglage lire(YamlConfiguration f, Logger log) {
         ConfigurationSection r = f.getConfigurationSection("reglages");
         int max = r == null ? 2 : Math.max(0, r.getInt("max-par-message", 2));
         boolean prives = r == null || r.getBoolean("messages-prives", true);
         int memoire = r == null ? 300 : Math.max(10, r.getInt("objets-en-memoire", 300));
-        Material cadre = materiau(r == null ? null : r.getString("apercu-cadre"), Material.BLACK_STAINED_GLASS_PANE);
-        Material coins = materiau(r == null ? null : r.getString("apercu-coins"), Material.WHITE_STAINED_GLASS_PANE);
+        Material cadre = vitre(r, "apercu-cadre", Material.BLACK_STAINED_GLASS_PANE, log);
+        Material coins = vitre(r, "apercu-coins", Material.WHITE_STAINED_GLASS_PANE, log);
         List<Entree> entrees = new ArrayList<>();
         Map<String, Entree> parMot = new HashMap<>();
         ConfigurationSection mc = f.getConfigurationSection("mots-cles");
@@ -73,7 +75,7 @@ final class MotsCles {
             for (String nom : mc.getKeys(false)) {
                 ConfigurationSection e = mc.getConfigurationSection(nom);
                 if (e == null) {
-                    throw new IllegalArgumentException("mots-cles.yml : « " + nom + " » n'est pas une section");
+                    throw new FichierFaux("mots-cles.yml", "« " + nom + " » n'est pas une section");
                 }
                 List<String> mots = new ArrayList<>();
                 for (String m : e.isList("mots") ? e.getStringList("mots") : List.of(e.getString("mots", ""))) {
@@ -83,7 +85,7 @@ final class MotsCles {
                     }
                 }
                 if (mots.isEmpty()) {
-                    throw new IllegalArgumentException("mots-cles.yml : « " + nom + " » n'a aucun mot");
+                    throw new FichierFaux("mots-cles.yml", "« " + nom + " » n'a aucun mot");
                 }
                 ClickEvent.Action action = null;
                 String clic = null;
@@ -107,7 +109,7 @@ final class MotsCles {
                 entrees.add(entree);
                 for (String mot : mots) {
                     if (parMot.putIfAbsent(mot, entree) != null) {
-                        throw new IllegalArgumentException("mots-cles.yml : le mot « " + mot + " » est donné deux fois");
+                        throw new FichierFaux("mots-cles.yml", "le mot « " + mot + " » est donné deux fois");
                     }
                 }
             }
@@ -141,7 +143,7 @@ final class MotsCles {
             case "suggerer" -> ClickEvent.Action.SUGGEST_COMMAND;
             case "executer" -> ClickEvent.Action.RUN_COMMAND;
             case "copier" -> ClickEvent.Action.COPY_TO_CLIPBOARD;
-            default -> throw new IllegalArgumentException("mots-cles.yml : commandes.clic « " + clic + " » inconnu (suggerer, executer ou copier)");
+            default -> throw new FichierFaux("mots-cles.yml", "commandes.clic « " + clic + " » inconnu (suggerer, executer ou copier)");
         };
         return new Commandes(c.getBoolean("actif", true), Math.max(0, c.getInt("max-par-message", 5)),
                 c.getString("texte", COMMANDE_TEXTE), List.copyOf(survol), action);
@@ -271,14 +273,9 @@ final class MotsCles {
         return reglage;
     }
 
-    private static Material materiau(String nom, Material defaut) {
-        if (nom == null || nom.isBlank()) {
-            return defaut;
-        }
-        Material m = Material.matchMaterial(nom.strip());
-        if (m == null || !m.isItem()) {
-            throw new IllegalArgumentException("mots-cles.yml : matériau inconnu « " + nom + " »");
-        }
-        return m;
+    /** Une vitre du cadre de l'aperçu ; celle d'origine si le nom est inconnu du jeu (dit dans la console). */
+    private static Material vitre(ConfigurationSection reglages, String cle, Material defaut, Logger log) {
+        Material m = reglages == null ? null : NomsJeu.materiau(reglages.getString(cle), log, "mots-cles.yml, reglages." + cle);
+        return m == null || !m.isItem() || m.isAir() ? defaut : m;
     }
 }

@@ -1,6 +1,8 @@
 package org.Cry_Legende.sHChatControl;
 
 import org.Cry_Legende.socle.FichierConfig;
+import org.Cry_Legende.socle.Socle;
+import org.Cry_Legende.socle.ViaSupport;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.PluginCommand;
@@ -10,10 +12,16 @@ import org.bukkit.entity.Player;
 import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.java.JavaPlugin;
 
-import java.io.File;
 import java.io.IOException;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
@@ -21,7 +29,18 @@ import java.util.concurrent.TimeUnit;
 
 public final class SHChatControl extends JavaPlugin {
 
-    private static final List<String> FICHIERS = List.of("config.yml", "messages.yml", "chat.yml", "regles.yml", "mots-cles.yml", "tab.yml");
+    /** Les fichiers du plugin et leurs sections aux clés libres : une partie ou une règle retirée n'y revient jamais depuis le jar. */
+    private static final Map<String, String[]> FICHIERS = new LinkedHashMap<>();
+
+    static {
+        FICHIERS.put("config.yml", new String[]{"categories"});
+        FICHIERS.put("messages.yml", new String[0]);
+        FICHIERS.put("chat.yml", new String[]{"fiches", "parties"});
+        FICHIERS.put("regles.yml", new String[]{"regles"});
+        FICHIERS.put("mots-cles.yml", new String[]{"mots-cles"});
+        FICHIERS.put("tab.yml", new String[]{"groupes"});
+    }
+
     private static final String PERM_COULEURS = "shchatcontrol.couleurs";
 
     private volatile Reglages reglages;
@@ -43,7 +62,6 @@ public final class SHChatControl extends JavaPlugin {
     private CommandesVisibles commandesVisibles;
     private CommandesRatees commandesRatees;
     private volatile Citees citees;
-    private boolean viaVersion;
     private Nettoyage nettoyage;
     private Absences absences;
     private final Ignores ignores = new Ignores();
@@ -51,26 +69,11 @@ public final class SHChatControl extends JavaPlugin {
 
     @Override
     public void onEnable() {
-        declarerPermissions();
-        for (String f : FICHIERS) {
-            if (!new File(getDataFolder(), f).exists()) {
-                saveResource(f, false);
-            }
-        }
+        Socle.demarrer(this);
         motsCles = new MotsCles(this);
-        try {
-            reglages = lireReglages();
-            textes = new Textes(charger("messages.yml"));
-            motsCles.appliquer(MotsCles.lire(lire("mots-cles.yml")));
-            citees = lireCitees();
-        } catch (RuntimeException e) {
-            getLogger().severe("Configuration invalide, plugin désactivé. " + e.getMessage());
-            getServer().getPluginManager().disablePlugin(this);
-            return;
-        }
+        lireAuDemarrage();
         PluginManager pm = getServer().getPluginManager();
         papi = pm.isPluginEnabled("PlaceholderAPI");
-        viaVersion = pm.isPluginEnabled("ViaVersion");
         if (pm.isPluginEnabled("LuckPerms")) {
             couleurGrade = new CouleurGrade(this);
             pm.registerEvents(couleurGrade, this);
@@ -182,29 +185,73 @@ public final class SHChatControl extends JavaPlugin {
         }
     }
 
+    /** Relit les six fichiers ; si l'un est faux, rien ne change et le message le nomme. */
     void recharger(CommandSender s) {
-        String fichier = "config.yml, chat.yml, regles.yml ou tab.yml";
         try {
-            Reglages r = lireReglages();
-            fichier = "messages.yml";
-            Textes t = new Textes(charger("messages.yml"));
-            fichier = "mots-cles.yml";
-            MotsCles.Reglage m = MotsCles.lire(lire("mots-cles.yml"));
-            reglages = r;
-            textes = t;
-            motsCles.appliquer(m);
-            citees = lireCitees();
-            r.tab.declarer(getServer().getPluginManager());
-            auteurs.toutOublier();
-        } catch (RuntimeException e) {
-            String message = String.valueOf(e.getMessage());
-            int ligne = message.indexOf('\n');
-            textes.envoyer(s, "admin.reload-erreur", "fichier", fichier, "erreur", ligne < 0 ? message : message.substring(0, ligne));
+            Map<String, YamlConfiguration> lus = new HashMap<>();
+            for (String nom : FICHIERS.keySet()) {
+                lus.put(nom, lire(nom));
+            }
+            appliquer(lus);
+        } catch (FichierFaux e) {
+            textes.envoyer(s, "admin.reload-erreur", "fichier", e.fichier, "erreur", e.getMessage());
             return;
         }
+        reglages.tab.declarer(getServer().getPluginManager());
+        auteurs.toutOublier();
         completions.toutActualiser();
         commandesVisibles.toutRenvoyer();
         textes.envoyer(s, "admin.reload");
+    }
+
+    /**
+     * Au démarrage, un fichier faux laisse la place à celui du jar jusqu'à sa correction : une faute de frappe ne coupe ni le chat, ni
+     * les messages privés, ni les règles de commandes des autres fichiers.
+     */
+    private void lireAuDemarrage() {
+        Map<String, YamlConfiguration> lus = new HashMap<>();
+        Set<String> duJar = new HashSet<>();
+        for (String nom : FICHIERS.keySet()) {
+            try {
+                lus.put(nom, lire(nom));
+            } catch (FichierFaux e) {
+                remplacer(lus, duJar, e);
+            }
+        }
+        while (true) {
+            try {
+                appliquer(lus);
+                return;
+            } catch (FichierFaux e) {
+                remplacer(lus, duJar, e);
+            }
+        }
+    }
+
+    private void remplacer(Map<String, YamlConfiguration> lus, Set<String> duJar, FichierFaux e) {
+        String nom = e.fichier;
+        if (!duJar.add(nom)) {
+            // le fichier du jar ne va pas avec les catégories du serveur : elles viennent aussi du jar
+            nom = "config.yml";
+            if (!duJar.add(nom)) {
+                throw new IllegalStateException("Fichiers du jar inutilisables", e);
+            }
+        }
+        lus.put(nom, YamlConfiguration.loadConfiguration(new InputStreamReader(getResource(nom), StandardCharsets.UTF_8)));
+        getLogger().severe(e.fichier + " est faux (" + e.getMessage() + ") : " + nom
+                + " du jar est utilisé jusqu'à sa correction, puis /shchatcontrol reload.");
+    }
+
+    /** Construit tout d'après ces fichiers, puis remplace les anciens réglages. */
+    private void appliquer(Map<String, YamlConfiguration> lus) {
+        Reglages r = Reglages.lire(lus.get("config.yml"), lus.get("chat.yml"), lus.get("regles.yml"), lus.get("tab.yml"), getLogger());
+        MotsCles.Reglage m = MotsCles.lire(lus.get("mots-cles.yml"), getLogger());
+        reglages = r;
+        textes = new Textes(lus.get("messages.yml"));
+        motsCles.appliquer(m);
+        citees = r.citees == null ? null : new Citees(r.citees, new Citees.Survols(
+                c -> Couleurs.lire(textes.texte("survol-commande", "commande", c)),
+                c -> Couleurs.lire(textes.texte("survol-commande-ecrite", "commande", c))));
     }
 
     Reglages reglages() {
@@ -294,59 +341,18 @@ public final class SHChatControl extends JavaPlugin {
 
     /** Depuis la 1.21.6 (771), le jeu pose une question avant une commande qu'il ne connaît pas : le clic passe par le serveur. */
     boolean clicsParServeur(Player p) {
-        int protocole = viaVersion ? ViaSupport.protocole(p) : 0;
+        int protocole = ViaSupport.protocol(p);
         return protocole <= 0 || protocole >= 771;
     }
 
-    private Citees lireCitees() {
-        java.util.List<String> lancer = reglages.citees;
-        return lancer == null ? null : new Citees(lancer, new Citees.Survols(
-                c -> Couleurs.lire(textes.texte("survol-commande", "commande", c)),
-                c -> Couleurs.lire(textes.texte("survol-commande-ecrite", "commande", c))));
-    }
-
-    private Reglages lireReglages() {
-        return Reglages.lire(charger("config.yml", "categories"), lire("chat.yml"), lire("regles.yml"), lire("tab.yml"));
-    }
-
-    /**
-     * Le premier chargement à chaud d'un plugin ne déclare pas les permissions de son plugin.yml au serveur : celles
-     * qui sont à « true » par défaut seraient refusées aux joueurs. Ne fait rien au démarrage normal du serveur.
-     */
-    private void declarerPermissions() {
-        PluginManager pm = getServer().getPluginManager();
-        int n = 0;
-        for (org.bukkit.permissions.Permission p : getPluginMeta().getPermissions()) {
-            if (pm.getPermission(p.getName()) == null) {
-                pm.addPermission(p);
-                n++;
-            }
-        }
-        if (n > 0) {
-            getLogger().info(n + " permission(s) déclarée(s) au serveur, absentes après un chargement à chaud.");
-        }
-    }
-
-    /**
-     * config.yml et messages.yml : les options nouvelles du jar sont ajoutées au fichier du serveur (sauf dans les
-     * sections de contenu), et une clé encore absente prend la valeur du jar.
-     */
-    private YamlConfiguration charger(String nom, String... contenus) {
-        try {
-            return FichierConfig.charger(this, nom, contenus);
-        } catch (IOException | InvalidConfigurationException e) {
-            throw new IllegalArgumentException(nom + " illisible, " + e.getMessage(), e);
-        }
-    }
-
-    /** chat.yml, regles.yml et tab.yml : le fichier du serveur seul, une partie ou une règle retirée ne revient pas du jar. */
+    /** Un fichier du serveur, complété des options nouvelles du jar hors de ses sections aux clés libres. */
     private YamlConfiguration lire(String nom) {
-        YamlConfiguration fichier = new YamlConfiguration();
         try {
-            fichier.load(new File(getDataFolder(), nom));
-        } catch (Exception e) {
-            throw new IllegalArgumentException(nom + " illisible, " + e.getMessage());
+            return FichierConfig.charger(this, nom, FICHIERS.get(nom));
+        } catch (InvalidConfigurationException e) {
+            throw new FichierFaux(nom, e.getCause() == null ? e.getMessage() : e.getCause().getMessage());
+        } catch (IOException e) {
+            throw new FichierFaux(nom, "lecture impossible, " + e.getMessage());
         }
-        return fichier;
     }
 }

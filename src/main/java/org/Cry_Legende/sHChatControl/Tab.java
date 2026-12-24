@@ -59,18 +59,18 @@ final class Tab {
             return inactif();
         }
         if (gs == null) {
-            throw new IllegalArgumentException("tab.yml : section « groupes » absente");
+            throw new FichierFaux("tab.yml", "section « groupes » absente");
         }
         Map<String, ConfigurationSection> bruts = new LinkedHashMap<>();
         for (String nom : gs.getKeys(false)) {
             ConfigurationSection g = gs.getConfigurationSection(nom);
             if (g == null) {
-                throw new IllegalArgumentException("tab.yml : le groupe « " + nom + " » n'est pas une section");
+                throw new FichierFaux("tab.yml", "le groupe « " + nom + " » n'est pas une section");
             }
             bruts.put(nom, g);
         }
         if (actif && !bruts.containsKey(nomDefaut)) {
-            throw new IllegalArgumentException("tab.yml : le groupe par défaut « " + nomDefaut + " » n'existe pas");
+            throw new FichierFaux("tab.yml", "le groupe par défaut « " + nomDefaut + " » n'existe pas");
         }
         List<Groupe> autres = new ArrayList<>();
         Groupe defaut = null;
@@ -86,11 +86,11 @@ final class Tab {
                     break;
                 }
                 if (!vus.add(parent) || vus.size() > 30) {
-                    throw new IllegalArgumentException("tab.yml : le groupe « " + nom + " » hérite de lui-même (« " + parent + " »)");
+                    throw new FichierFaux("tab.yml", "le groupe « " + nom + " » hérite de lui-même (« " + parent + " »)");
                 }
                 g = bruts.get(parent);
                 if (g == null) {
-                    throw new IllegalArgumentException("tab.yml : le groupe « " + nom + " » hérite de « " + parent + " » qui n'existe pas");
+                    throw new FichierFaux("tab.yml", "le groupe « " + nom + " » hérite de « " + parent + " » qui n'existe pas");
                 }
             }
             String permission = e.getValue().getString("permission", "shchatcontrol.tab." + nom).strip();
