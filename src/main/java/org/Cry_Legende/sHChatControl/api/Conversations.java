@@ -24,7 +24,10 @@ public final class Conversations {
     private Conversations() {
     }
 
-    /** Le pseudo du joueur à qui partirait une ligne écrite maintenant par celui-ci, null s'il parle à tout le monde. */
+    /**
+     * Le pseudo du joueur à qui partirait une ligne écrite maintenant par celui-ci, null s'il parle à tout le monde. À demander pendant
+     * l'évènement du chat, sur son fil : une phrase qu'un plugin fait dire au joueur est toujours publique.
+     */
     public static String enCours(UUID joueur) {
         return conversations.apply(joueur);
     }

@@ -57,9 +57,12 @@ final class Prives implements Listener {
         Conversations.source(this::enCours);
     }
 
-    /** Le correspondant de ce joueur : sa conversation est ouverte, ou elle vient de se fermer et sa prochaine ligne sera retenue. */
+    /**
+     * Le correspondant de ce joueur : sa conversation est ouverte, ou elle vient de se fermer et sa prochaine ligne sera retenue. Aucun
+     * sur un fil du jeu : là, c'est un plugin qui fait parler le joueur, et sa phrase reste publique (voir Diffusion.conversation).
+     */
     private String enCours(UUID joueur) {
-        Conversation c = conversations.get(joueur);
+        Conversation c = Bukkit.isPrimaryThread() ? null : conversations.get(joueur);
         return c != null && (c.fermee == 0 || System.currentTimeMillis() - c.fermee <= plugin.reglages().conversationRetenueMillis) ? c.nom : null;
     }
 

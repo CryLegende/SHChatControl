@@ -49,10 +49,15 @@ final class Diffusion implements Listener {
         this.fil = fil;
     }
 
-    /** Conversation privée : le message part en privé et l'évènement est annulé, avant les écoutes MONITOR. */
+    /**
+     * Conversation privée : le message part en privé et l'évènement est annulé, avant les écoutes MONITOR. Seulement ce que le joueur a
+     * écrit : une phrase qu'un plugin lui fait dire (« Bienvenue ! » de /bienvenue) est pour tout le monde.
+     */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void conversation(AsyncChatEvent e) {
-        plugin.prives().intercepter(e);
+        if (e.isAsynchronous()) {
+            plugin.prives().intercepter(e);
+        }
     }
 
     /**
