@@ -155,6 +155,7 @@ public final class SHChatControl extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        Apercu.fermerTout();
         // Plus aucun message n'arrive aux fils avant leur arrêt : celui qui arrive entre-temps est envoyé par Paper
         org.bukkit.event.HandlerList.unregisterAll(this);
         if (prives != null) {

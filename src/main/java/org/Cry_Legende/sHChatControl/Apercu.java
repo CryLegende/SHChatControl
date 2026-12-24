@@ -73,6 +73,15 @@ final class Apercu implements Listener {
         lecteur.openInventory(inv);
     }
 
+    /** À l'arrêt du plugin : sans lui plus rien ne protège les objets d'un aperçu resté ouvert, un joueur pourrait les prendre. */
+    static void fermerTout() {
+        for (Player p : Bukkit.getOnlinePlayers()) {
+            if (p.getOpenInventory().getTopInventory().getHolder(false) instanceof Vue) {
+                p.closeInventory();
+            }
+        }
+    }
+
     private static Component titre(Textes t, String cle, MotsCles.Montre montre) {
         Component c = t.composant(cle, Map.of("joueur", montre.auteur()), Map.of());
         return c == null ? Component.empty() : c;
