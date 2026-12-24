@@ -3,7 +3,7 @@ package org.Cry_Legende.sHChatControl;
 import org.bukkit.entity.Player;
 import org.bukkit.metadata.MetadataValue;
 
-/** Un joueur caché : la marque « vanished » que posent les plugins de vanish (PremiumVanish, Essentials…). */
+/** Un joueur caché : la marque « vanished » que posent les plugins de vanish. */
 final class Vanish {
 
     private Vanish() {
