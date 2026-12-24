@@ -6,7 +6,7 @@
 
 *Le chat du serveur : ligne de chat, messages privés, mentions, espion du staff, arrivées, règles de commandes et commandes mal tapées.*
 
-<img src="https://img.shields.io/badge/Paper-26.3-f2a900?style=for-the-badge" alt="Paper 26.3"> <img src="https://img.shields.io/badge/Java-25-e76f00?style=for-the-badge" alt="Java 25"> <img src="https://img.shields.io/badge/SkyHand-Opale%20%C2%B7%20Lobby-3aa655?style=for-the-badge" alt="SkyHand Opale · Lobby">
+<img src="https://img.shields.io/badge/Paper-26.4-f2a900?style=for-the-badge" alt="Paper 26.4"> <img src="https://img.shields.io/badge/Java-25-e76f00?style=for-the-badge" alt="Java 25"> <img src="https://img.shields.io/badge/SkyHand-Opale%20%C2%B7%20Lobby-3aa655?style=for-the-badge" alt="SkyHand Opale · Lobby">
 
 </div>
 
@@ -185,6 +185,8 @@ Java 25 et Maven :
 ```bash
 mvn clean package
 ```
+
+Le pom parent et les classes communes viennent de [SHSocle](https://github.com/CryLegende/SHSocle) : `mvn install` dans son dossier avant la première compilation.
 
 Le jar est généré dans `target/`. `mvn install` le pose dans le dépôt local pour les plugins qui écoutent ses évènements.
 
