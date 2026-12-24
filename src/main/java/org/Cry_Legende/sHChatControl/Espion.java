@@ -146,7 +146,7 @@ final class Espion implements Listener {
                 return;
             }
         }
-        Component objet = Component.text(nom).hoverEvent(resultat.asHoverEvent());
+        Component objet = Component.text(nom).hoverEvent(ObjetSurvole.survol(resultat));
         envoyer("anvil", p, "espion.enclume", Map.of("joueur", p.getName()), Map.of("nom", objet));
     }
 

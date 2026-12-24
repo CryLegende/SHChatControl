@@ -222,7 +222,7 @@ final class MotsCles {
                 return null;
             }
             Component c = Couleurs.lire(texte, Map.of("objet", objet.effectiveName()));
-            c = c.hoverEvent(objet.asHoverEvent());
+            c = c.hoverEvent(ObjetSurvole.survol(objet));
             String clic = e.clic == null ? "/shchatcontrol objet {id}" : e.clic;
             return c.clickEvent(Auteurs.clic(e.action == null ? ClickEvent.Action.RUN_COMMAND : e.action, clic.replace("{id}", id)));
         }
