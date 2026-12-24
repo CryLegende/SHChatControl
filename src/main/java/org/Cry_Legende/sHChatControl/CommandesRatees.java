@@ -102,7 +102,10 @@ final class CommandesRatees implements Listener {
         }
         Map<String, Command> connues = Bukkit.getCommandMap().getKnownCommands();
         if (s.length() == ligne.length() && connues.containsKey(mot)) {
-            // la commande existe telle quelle : refusée au joueur, ou ses arguments sont faux
+            // la commande existe telle quelle : refusée au joueur, ou ses arguments sont faux (le jeu montre alors où)
+            if (!connues.get(mot).testPermissionSilent(p)) {
+                aucune(e);
+            }
             return;
         }
         String simple = Rapprochement.plier(mot);
@@ -123,6 +126,7 @@ final class CommandesRatees implements Listener {
         }
         Rapprochement.Resultat proches = r.rapprochement().chercher(mot, vues, r.propositions());
         if (proches.proches().isEmpty()) {
+            aucune(e);
             return;
         }
         String premiere = proches.proches().getFirst();
@@ -134,6 +138,14 @@ final class CommandesRatees implements Listener {
         Component proposition = proposition(proches.proches(), reste.isBlank() ? "" : reste);
         if (proposition != null) {
             e.message(proposition);
+        }
+    }
+
+    /** Rien d'approchant : la ligne « aucune » de messages.yml remplace le message du jeu, sauf si elle est vide. */
+    private void aucune(UnknownCommandEvent e) {
+        Component c = this.plugin.textes().composant("commandes-ratees.aucune", Map.of(), Map.of());
+        if (c != null) {
+            e.message(c);
         }
     }
 

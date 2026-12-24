@@ -56,7 +56,8 @@ Tout ce que les joueurs lisent et écrivent dans le chat :
   qu'à qui peut en utiliser une sous-commande ;
 - **les commandes mal tapées**, sans que le joueur s'en aperçoive : « /SHOP », « / shop », « /spawn, » ou « //shop » sont
   relancées sous leur bonne forme ; une faute de frappe (« /sho », « /sapwn ») est corrigée parmi les commandes que le
-  joueur voit avec Tab, lancée quand une seule correspond, sinon proposée à la place de « Commande inconnue » ;
+  joueur voit avec Tab, lancée quand une seule correspond, sinon proposée à la place de « Commande inconnue » ; quand rien n'y ressemble, `commandes-ratees.aucune`
+  (messages.yml) peut dire où chercher, avec un bouton vers un menu ;
   « :shop » ou « !vote » écrit dans le chat lance la commande sans être montré à personne (jamais un smiley comme
   « :p »). Une commande relancée passe par les mêmes contrôles qu'une commande tapée.
 

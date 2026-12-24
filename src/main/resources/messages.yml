@@ -143,6 +143,9 @@ commandes-ratees:
   # Entre deux commandes proposées, puis avant la dernière.
   separateur: "&f, "
   dernier-separateur: " &fou "
+  # Quand rien n'y ressemble, à la place du message du jeu : de quoi dire où chercher, « &e[/menu] » est cliquable.
+  # Vide : le message du jeu.
+  aucune: ""
 
 clearchat:
   # Commande refusée faute de permission (nettoyage général, puis nettoyage d'un joueur).
