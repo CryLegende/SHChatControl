@@ -14,7 +14,6 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerQuitEvent;
 
 import java.time.LocalDateTime;
-import java.util.Iterator;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -32,6 +31,8 @@ final class Prives implements Listener {
         final UUID cible;
         final String nom;
         volatile long derniere;
+        /** Quand elle s'est fermée d'elle-même (départ de l'autre, silence) ; 0 tant qu'elle est ouverte. */
+        volatile long fermee;
 
         Conversation(UUID cible, String nom) {
             this.cible = cible;
@@ -74,7 +75,7 @@ final class Prives implements Listener {
     /** /mp sans message : entre en conversation avec la cible, ou en sort si c'était déjà elle. */
     void basculerConversation(Player joueur, Player cible) {
         Conversation c = conversations.get(joueur.getUniqueId());
-        if (c != null && c.cible.equals(cible.getUniqueId())) {
+        if (c != null && c.fermee == 0 && c.cible.equals(cible.getUniqueId())) {
             conversations.remove(joueur.getUniqueId());
             plugin.textes().envoyer(joueur, "mp.conversation-fin", "joueur", cible.getName());
             return;
@@ -86,19 +87,31 @@ final class Prives implements Listener {
     /** /mp off : sort de la conversation en cours. Faux s'il n'y en avait pas. */
     boolean quitterConversation(Player joueur) {
         Conversation c = conversations.remove(joueur.getUniqueId());
-        if (c == null) {
+        if (c == null || c.fermee != 0) {
             return false;
         }
         plugin.textes().envoyer(joueur, "mp.conversation-fin", "joueur", c.nom);
         return true;
     }
 
-    /** En conversation, le message du chat part en privé : l'évènement est annulé. Vrai s'il a été pris. */
+    /**
+     * En conversation, le message du chat part en privé : l'évènement est annulé. Un message écrit juste après une fermeture que le
+     * joueur n'a pas décidée était sans doute pour l'autre : il n'est montré à personne. Vrai si le message a été pris.
+     */
     boolean intercepter(AsyncChatEvent e) {
         Player auteur = e.getPlayer();
         Conversation c = conversations.get(auteur.getUniqueId());
         if (c == null) {
             return false;
+        }
+        if (c.fermee != 0) {
+            conversations.remove(auteur.getUniqueId(), c);
+            if (System.currentTimeMillis() - c.fermee > plugin.reglages().conversationRetenueMillis) {
+                return false;
+            }
+            e.setCancelled(true);
+            plugin.textes().envoyer(auteur, "mp.conversation-retenue", "joueur", c.nom);
+            return true;
         }
         e.setCancelled(true);
         Player cible = Bukkit.getPlayer(c.cible);
@@ -112,23 +125,39 @@ final class Prives implements Listener {
         return true;
     }
 
-    /** Ferme les conversations sans message depuis « conversation-inactivite-minutes ». */
+    /** Ferme les conversations sans message depuis « conversation-inactivite-minutes », oublie celles fermées depuis un moment. */
     void inactives() {
-        long limite = plugin.reglages().conversationInactiviteMillis;
-        if (limite <= 0) {
-            return;
-        }
+        Reglages r = plugin.reglages();
+        long limite = r.conversationInactiviteMillis;
         long maintenant = System.currentTimeMillis();
-        for (Iterator<Map.Entry<UUID, Conversation>> it = conversations.entrySet().iterator(); it.hasNext(); ) {
-            Map.Entry<UUID, Conversation> e = it.next();
-            if (maintenant - e.getValue().derniere > limite) {
-                it.remove();
-                Player p = Bukkit.getPlayer(e.getKey());
-                if (p != null) {
-                    plugin.textes().envoyer(p, "mp.conversation-inactive", "joueur", e.getValue().nom);
+        conversations.forEach((joueur, c) -> {
+            if (c.fermee != 0) {
+                if (maintenant - c.fermee > r.conversationRetenueMillis) {
+                    conversations.remove(joueur, c);
                 }
+            } else if (limite > 0 && maintenant - c.derniere > limite) {
+                fermer(joueur, c, "mp.conversation-inactive");
             }
+        });
+    }
+
+    /** La conversation se ferme sans que le joueur l'ait demandé : il l'apprend, et son prochain message est retenu un instant. */
+    private void fermer(UUID joueur, Conversation c, String texte) {
+        c.fermee = System.currentTimeMillis();
+        Player p = Bukkit.getPlayer(joueur);
+        if (p != null) {
+            plugin.textes().envoyer(p, texte, "joueur", c.nom);
         }
+    }
+
+    /** Arrêt du plugin : ceux qui parlaient en privé apprennent que leur chat redevient public. */
+    void arreter() {
+        conversations.forEach((joueur, c) -> {
+            if (c.fermee == 0) {
+                fermer(joueur, c, "mp.conversation-fin");
+            }
+        });
+        conversations.clear();
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
@@ -141,16 +170,11 @@ final class Prives implements Listener {
         } catch (java.util.concurrent.RejectedExecutionException arret) {
             reponses.remove(id);
         }
-        for (Iterator<Map.Entry<UUID, Conversation>> it = conversations.entrySet().iterator(); it.hasNext(); ) {
-            Map.Entry<UUID, Conversation> c = it.next();
-            if (c.getValue().cible.equals(id)) {
-                it.remove();
-                Player p = Bukkit.getPlayer(c.getKey());
-                if (p != null) {
-                    plugin.textes().envoyer(p, "mp.conversation-hors-ligne", "joueur", c.getValue().nom);
-                }
+        conversations.forEach((joueur, c) -> {
+            if (c.fermee == 0 && c.cible.equals(id)) {
+                fermer(joueur, c, "mp.conversation-hors-ligne");
             }
-        }
+        });
     }
 
     /** Envoie un message privé, sur le fil des messages privés. */

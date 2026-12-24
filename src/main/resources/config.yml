@@ -125,6 +125,9 @@ messages-prives:
     hauteur: 1.5
   # Une conversation privée (/mp <joueur> sans message) se ferme après ce nombre de minutes sans message. 0 : jamais.
   conversation-inactivite-minutes: 5
+  # Quand elle se ferme toute seule (départ de l'autre, silence), un message écrit dans ces secondes-là n'est montré à personne :
+  # il était sans doute pour l'autre. Le joueur en est prévenu et peut le réécrire. 0 : jamais retenu.
+  conversation-retenue-secondes: 10
   # Celui qui écrit est prévenu quand ce placeholder du destinataire vaut afk-valeur. Vide : jamais.
   afk-placeholder: "%essentials_afk%"
   afk-valeur: "yes"

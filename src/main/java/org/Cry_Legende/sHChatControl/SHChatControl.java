@@ -154,6 +154,9 @@ public final class SHChatControl extends JavaPlugin {
     public void onDisable() {
         // Plus aucun message n'arrive aux fils avant leur arrêt : celui qui arrive entre-temps est envoyé par Paper
         org.bukkit.event.HandlerList.unregisterAll(this);
+        if (prives != null) {
+            prives.arreter();
+        }
         if (retirerPapi != null) {
             retirerPapi.run();
         }

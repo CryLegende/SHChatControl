@@ -20,7 +20,7 @@ Tout ce que les joueurs lisent et écrivent dans le chat :
   retrait du staff. Chaque partie peut dépendre de la catégorie de l'auteur (joueur, VIP, staff) et d'une permission du
   lecteur, avoir son survol (une fiche du joueur : temps de jeu, monnaies, île, arrivée) et son clic ;
 - **les messages privés** : `/mp` et ses alias, `/r` dans les deux sens, la conversation privée (`/mp <joueur>` sans
-  message : le chat part en privé), l'heure au survol et le clic pour répondre, l'avertissement quand le destinataire est
+  message : le chat part en privé ; quand elle se ferme toute seule, le message écrit juste après n'est montré à personne), l'heure au survol et le clic pour répondre, l'avertissement quand le destinataire est
   AFK, le joueur hors ligne ou caché à qui l'on propose un `/mail`, le refus pour un joueur muet par LiteBans quel que
   soit l'alias ;
 - **le retour d'AFK** : un joueur AFK revoit à son retour les messages privés et les mentions reçus entre-temps, sous un

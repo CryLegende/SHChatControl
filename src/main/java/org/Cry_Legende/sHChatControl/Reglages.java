@@ -115,6 +115,7 @@ final class Reglages {
 
     final Sound sonMp;
     final long conversationInactiviteMillis;
+    final long conversationRetenueMillis;
     final String afkPlaceholder;
     final String afkValeur;
     final String consoleMp;
@@ -184,6 +185,7 @@ final class Reglages {
 
         sonMp = son(config.getConfigurationSection("messages-prives.son"));
         conversationInactiviteMillis = Math.max(0, config.getLong("messages-prives.conversation-inactivite-minutes", 5)) * 60_000L;
+        conversationRetenueMillis = Math.max(0, config.getLong("messages-prives.conversation-retenue-secondes", 10)) * 1000L;
         afkPlaceholder = config.getString("messages-prives.afk-placeholder", "");
         afkValeur = config.getString("messages-prives.afk-valeur", "yes");
         consoleMp = config.getString("messages-prives.console", "[pm] {emetteur} -> {destinataire}: {message}");

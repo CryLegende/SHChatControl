@@ -60,6 +60,8 @@ mp:
   conversation-fin: "&7&l« &e&lSH &8&l» &7Vous ne parlez plus en privé à &e{joueur}&7, le chat redevient public."
   conversation-hors-ligne: "&7&l« &6&lSH &8&l» &6{joueur} &7n'est plus en ligne, le chat redevient public."
   conversation-inactive: "&7&l« &e&lSH &8&l» &7Votre conversation privée avec &e{joueur} &7est fermée faute de message, le chat redevient public."
+  # Message écrit juste après l'un des deux textes ci-dessus (config.yml, conversation-retenue-secondes). {joueur}
+  conversation-retenue: "&7&l« &6&lSH &8&l» &7Votre conversation privée avec &6{joueur} &7venait de se fermer : ce message n'a été envoyé à personne. Réécrivez-le pour l'envoyer à tous."
 
 espion:
   # {emetteur} {destinataire} {message}
