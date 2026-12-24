@@ -1,7 +1,7 @@
 package org.Cry_Legende.sHChatControl;
 
-import me.clip.placeholderapi.PlaceholderAPI;
 import me.clip.placeholderapi.expansion.PlaceholderExpansion;
+import org.Cry_Legende.socle.Variables;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
@@ -13,7 +13,7 @@ final class LienPapi {
     }
 
     static String remplir(OfflinePlayer joueur, String texte) {
-        return PlaceholderAPI.setPlaceholders(joueur, texte);
+        return Variables.remplacer(joueur, texte);
     }
 
     /** Déclare %shchatcontrol_couleur% et %shchatcontrol_espion% ; rend de quoi le retirer à l'arrêt. couleurs est null sans LuckPerms. */
