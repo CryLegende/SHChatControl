@@ -31,6 +31,7 @@
 #   /shchatcontrol removeall <joueur>  Retire d'un coup tous ses messages récents, même s'il est parti (le bouton
 #                              proposé après un [X]). Permission shchatcontrol.admin.remove.
 #   /shchatcontrol objet <id>  Ouvre l'aperçu d'un objet montré dans le chat (lancée par le clic sur un [item]).
+#   /shchatcontrol book <id>   Ouvre un livre signé vu par l'espion (lancée par le clic sur [Lire]).
 #
 # Permissions :
 #   shchatcontrol.mp           /mp, /r et la conversation privée (par défaut : tous).
@@ -74,7 +75,8 @@
 #     shchatcontrol.spy.<type>), « non » sinon.
 #
 # Un reload valide les six fichiers avant de les appliquer : si l'un est invalide, rien ne change et le message
-# donne le fichier et l'erreur. Les noms et alias des commandes demandent un redémarrage.
+# donne le fichier et l'erreur. Au démarrage du serveur, un fichier invalide laisse la place à celui du jar et la console le dit.
+# Les noms et alias des commandes demandent un redémarrage.
 # ======================================================================== #
 
 # Catégories d'auteur, de la première à la dernière : un joueur prend la première dont il a la permission, sinon

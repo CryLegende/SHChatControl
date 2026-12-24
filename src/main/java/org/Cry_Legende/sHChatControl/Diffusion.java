@@ -56,8 +56,7 @@ final class Diffusion implements Listener {
     }
 
     /**
-     * Après la modération (SHSkyGuard, LOW), le chat d'île et les menus (qui annulent), InteractiveChat (HIGH) et la
-     * conversation privée (HIGHEST).
+     * Après la modération (SHGuard, LOW), le chat d'île et les menus (qui annulent) et la conversation privée (HIGHEST).
      */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void chat(AsyncChatEvent e) {

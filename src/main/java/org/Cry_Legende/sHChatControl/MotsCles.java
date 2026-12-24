@@ -160,7 +160,7 @@ final class MotsCles {
 
     /**
      * Le message avec ses mots-clés remplacés pour cet auteur (au plus « max-par-message »), puis ses [/commandes]
-     * rendues cliquables. Le message est d'abord recollé : un filtre passé avant (SHSkyGuard, minuscules ou mots masqués)
+     * rendues cliquables. Le message est d'abord recollé : un filtre passé avant (SHGuard, minuscules ou mots masqués)
      * le coupe en morceaux, et un mot-clé à cheval sur deux morceaux ne serait pas trouvé.
      */
     Component remplacer(Player auteur, Component message) {

@@ -33,10 +33,7 @@ public final class ChatApresEnvoiEvent extends Event {
         return message;
     }
 
-    /**
-     * Le texte brut du message. Les objets montrés par un autre plugin y restent sous leur forme de texte (repères
-     * d'InteractiveChat compris).
-     */
+    /** Le texte brut du message : un mot-clé ([item]…) y reste tel que tapé. */
     public String getTexte() {
         return texte;
     }

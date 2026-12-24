@@ -42,8 +42,8 @@ Tout ce que les joueurs lisent et écrivent dans le chat :
   jeu coupés, un joueur tué par un autre annoncé dans la barre d'action de tous ;
 - **les règles de commandes** de `regles.yml` : des commandes refusées avec un message, par monde et par permission,
   « /plugin:commande » et boutons de menu compris (une entrée écrite `minecraft:msg` ne vise que cette forme). Une règle
-  peut aussi refuser en bloc tout un espace de noms (`espaces-de-noms: [bukkit, minecraft]` refuse `/bukkit:plugins`,
-  `/minecraft:me`… quelle que soit la commande, `"*"` les refuse tous), avec des exceptions (`sauf-commandes`) et une
+  peut aussi refuser en bloc tout un espace de noms (`espaces-de-noms` : `bukkit` refuse `/bukkit:plugins` et toute autre
+  `/bukkit:…`, `"*"` les refuse tous), avec des exceptions (`sauf-commandes`) et une
   permission qui laisse passer (`sauf-permission`). `/shchatcontrol` n'est jamais refusée : les clics du chat la lancent ;
 - **les commandes envoyées en rafale** par une touche maintenue ou une macro (`repetitions` de `config.yml`, `/sell` et
   `/vendre` au départ) : la même commande du même joueur, reçue de nouveau avant 500 ms, est ignorée avant d'atteindre le
@@ -111,7 +111,8 @@ titres). Elle est calculée une fois par joueur et gardée jusqu'à un changemen
 ## Dépendances
 
 - Optionnelles : `PlaceholderAPI` (valeurs de la ligne de chat et de la fiche, `%shchatcontrol_couleur%`), `LiteBans`
-  (messages privés refusés aux joueurs muets), `LuckPerms` (couleur du grade de `%shchatcontrol_couleur%`)
+  (messages privés refusés aux joueurs muets), `LuckPerms` (couleur du grade de `%shchatcontrol_couleur%`), `ViaVersion`
+  (version du jeu du joueur, pour le clic d'une commande citée), `SHIgnore` (un joueur ignoré pendant une absence ne revient pas)
 
 Le plugin se charge avant `Essentials` pour que `/msg`, `/r`, `/tell`… soient les siens.
 
@@ -130,6 +131,7 @@ Le plugin se charge avant `Essentials` pour que `/msg`, `/r`, `/tell`… soient 
 | `/shchatcontrol tab [joueur]` | — | Dire quel groupe de `tab.yml` reçoit un joueur. | `shchatcontrol.admin.tab` |
 | `/shchatcontrol remove <id>` | — | Retirer un message du chat de tous (le bouton [X]). | `shchatcontrol.admin.remove` |
 | `/shchatcontrol removeall <joueur>` | — | Retirer tous les messages récents d'un joueur. | `shchatcontrol.admin.remove` |
+| `/shchatcontrol book <id>` | — | Ouvrir un livre signé vu par l'espion (lancée par le clic sur `[Lire]`). | `shchatcontrol.spy.book` |
 | `/shchatcontrol objet <id>` | — | Ouvrir l'aperçu d'un objet montré dans le chat (lancée par le clic sur un `[item]`). | `shchatcontrol.objet` |
 
 ## Permissions
@@ -160,7 +162,8 @@ Le plugin se charge avant `Essentials` pour que `/msg`, `/r`, `/tell`… soient 
 
 ## Configuration
 
-Fichiers par défaut, avec des valeurs d'exemple. Cliquez sur un fichier pour l'ouvrir :
+Fichiers par défaut, avec des valeurs d'exemple. Un fichier faux annule un `/shchatcontrol reload` (rien ne change) ; au démarrage
+du serveur, celui du jar le remplace jusqu'à sa correction. Cliquez sur un fichier pour l'ouvrir :
 
 <pre>
 plugins/SHChatControl/

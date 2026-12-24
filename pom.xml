@@ -41,10 +41,6 @@
             <id>placeholderapi</id>
             <url>https://repo.extendedclip.com/content/repositories/placeholderapi/</url>
         </repository>
-        <repository>
-            <id>viaversion-repo</id>
-            <url>https://repo.viaversion.com</url>
-        </repository>
     </repositories>
 
     <dependencies>
@@ -61,16 +57,11 @@
             <groupId>me.clip</groupId>
             <artifactId>placeholderapi</artifactId>
         </dependency>
+        <!-- Facultatif (softdepend), lu par la seule classe CouleurGrade -->
         <dependency>
             <groupId>net.luckperms</groupId>
             <artifactId>api</artifactId>
         </dependency>
-        <!-- Facultatif (softdepend), lu par la seule classe ViaSupport -->
-        <dependency>
-            <groupId>com.viaversion</groupId>
-            <artifactId>viaversion-api</artifactId>
-        </dependency>
-        <!-- Facultatif (softdepend), lu par la seule classe LienShNetwork : /clearchat atteint le réseau -->
         <!-- Fourni par le serveur : l'historique de chat de chaque joueur est un gestionnaire de sa connexion -->
         <dependency>
             <groupId>io.netty</groupId>
