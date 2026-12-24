@@ -56,7 +56,7 @@ final class Regles implements Listener {
             }
             e.setCancelled(true);
             for (String l : regle.message()) {
-                p.sendMessage(plugin.textes().cliquables(Couleurs.lire(l)));
+                p.sendMessage(plugin.textes().lire(l));
             }
             return;
         }

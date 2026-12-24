@@ -1,16 +1,16 @@
 package org.Cry_Legende.sHChatControl;
 
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.TextReplacementConfig;
 import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.event.HoverEvent;
 import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 
-import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
@@ -21,7 +21,7 @@ import java.util.regex.Pattern;
  */
 final class Textes {
 
-    private static final Pattern COMMANDE = Pattern.compile("\\[(/[^\\[\\]]+)]");
+    private static final Pattern COMMANDE = Pattern.compile("\\[(/[^\\[\\]&§]+)]");
 
     private final YamlConfiguration fichier;
 
@@ -33,10 +33,6 @@ final class Textes {
     String texte(String cle, String... remplacements) {
         String texte = fichier.isConfigurationSection(cle) ? fichier.getString(cle + ".texte") : fichier.getString(cle);
         return texte == null ? "" : remplacer(texte, remplacements);
-    }
-
-    List<String> lignes(String cle) {
-        return fichier.getStringList(cle);
     }
 
     /** Envoie « cle » ; un message vide n'est pas envoyé. */
@@ -68,10 +64,7 @@ final class Textes {
         if (texte == null || texte.isEmpty()) {
             return null;
         }
-        Component c = Couleurs.lire(remplacer(texte, remplacements), inserts);
-        if (texte.contains("[/")) {
-            c = cliquables(c);
-        }
+        Component c = lire(texte, remplacements, inserts);
         if (!survol.isEmpty()) {
             c = c.hoverEvent(HoverEvent.showText(Couleurs.lire(remplacer(String.join("\n", survol), remplacements), inserts)));
         }
@@ -83,21 +76,39 @@ final class Textes {
         return c;
     }
 
-    /** Chaque [/commande] devient la commande cliquable, sans les crochets. */
-    Component cliquables(Component c) {
-        return c.replaceText(TextReplacementConfig.builder().match(COMMANDE).replacement((resultat, bloc) -> {
-            String commande = resultat.group(1);
-            return bloc.content(commande)
-                    .clickEvent(ClickEvent.runCommand(commande))
-                    .hoverEvent(HoverEvent.showText(Couleurs.lire(texte("survol-commande", "commande", commande))));
-        }).build());
+    /** Une ligne de config : codes de couleur lus, [/commandes] cliquables. */
+    Component lire(String texte) {
+        return lire(texte, Map.of(), Map.of());
+    }
+
+    /**
+     * Chaque [/commande] du modèle devient la commande cliquable, sans les crochets. Elle est repérée avant de placer les inserts : un
+     * [/commande] écrit par un joueur dans son message reste du texte.
+     */
+    private Component lire(String texte, Map<String, String> remplacements, Map<String, Component> inserts) {
+        Matcher m = COMMANDE.matcher(texte);
+        if (!m.find()) {
+            return Couleurs.lire(remplacer(texte, remplacements), inserts);
+        }
+        Map<String, Component> tous = new HashMap<>(inserts);
+        String modele = m.replaceAll(trouvee -> {
+            String repere = "[/]" + tous.size();
+            tous.put(repere, cliquable(remplacer(trouvee.group(1), remplacements)));
+            return Matcher.quoteReplacement("{" + repere + "}");
+        });
+        return Couleurs.lire(remplacer(modele, remplacements), tous);
+    }
+
+    private Component cliquable(String commande) {
+        return Component.text(commande).clickEvent(ClickEvent.runCommand(commande))
+                .hoverEvent(HoverEvent.showText(Couleurs.lire(texte("survol-commande", "commande", commande))));
     }
 
     static Map<String, String> paires(String... remplacements) {
         if (remplacements.length == 0) {
             return Map.of();
         }
-        Map<String, String> m = new java.util.HashMap<>();
+        Map<String, String> m = new HashMap<>();
         for (int i = 0; i + 1 < remplacements.length; i += 2) {
             m.put(remplacements[i], remplacements[i + 1]);
         }
@@ -116,10 +127,5 @@ final class Textes {
 
     static String remplacer(String texte, String... remplacements) {
         return remplacer(texte, paires(remplacements));
-    }
-
-    /** Lignes vers une seule chaîne de survol. */
-    static String joindre(List<String> lignes) {
-        return String.join("\n", new ArrayList<>(lignes));
     }
 }
