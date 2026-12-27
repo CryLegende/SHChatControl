@@ -23,6 +23,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
+import java.util.function.UnaryOperator;
 import java.util.stream.Collectors;
 
 /**
@@ -73,9 +74,23 @@ final class Retraits implements Listener {
         Repetitions.poser(c, () -> plugin.reglages().repetitions);
         boolean parServeur = plugin.clicsParServeur(p);
         UUID id = p.getUniqueId();
-        if (!Historique.poser(c, plugin.reglages().historiqueParJoueur,
-                paquet -> Reseau.citer(paquet, plugin.citees(), parServeur, plugin.commandesVues(id)))) {
-            plugin.getLogger().warning("Connexion de " + p.getName() + " sans encodeur : son chat ne garde pas d'historique.");
+        String nom = p.getName();
+        UnaryOperator<Object> avantDepart = paquet -> Reseau.citer(paquet, plugin.citees(), parServeur, plugin.commandesVues(id));
+        // sur le fil de la connexion : quand beaucoup de joueurs arrivent d'un coup, l'encodeur peut ne pas être encore remis après la
+        // configuration ; ce que le serveur a déjà demandé sur ce fil y passe avant
+        c.eventLoop().execute(() -> poserHistorique(nom, c, avantDepart, true));
+    }
+
+    private void poserHistorique(String nom, Channel c, UnaryOperator<Object> avantDepart, boolean reessayer) {
+        // connexion fermée : le joueur est reparti, rien à garder
+        if (!plugin.isEnabled() || !c.isActive() || Historique.poser(c, plugin.reglages().historiqueParJoueur, avantDepart)) {
+            return;
+        }
+        if (reessayer) {
+            c.eventLoop().schedule(() -> poserHistorique(nom, c, avantDepart, false), 1, TimeUnit.SECONDS);
+        } else {
+            plugin.getLogger().warning("Connexion de " + nom + " sans encodeur : son chat ne garde pas d'historique (couches : "
+                    + String.join(", ", c.pipeline().names()) + ").");
         }
     }
 
