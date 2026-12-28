@@ -139,6 +139,13 @@ messages-prives:
   # true : un joueur rendu muet par LiteBans ne peut écrire en privé par aucune commande ni aucun alias.
   verifier-muet: true
 
+# Icônes du jeu dans la barre d'action, le chat et les titres, sans pack de ressources. Elles s'écrivent dans le texte de n'importe
+# quel plugin : {icone:item/clock_00} pour un objet, {icone:block/oak_log} pour un bloc, {icone:gui/hud/heart/full} pour
+# l'interface. Le nom est celui de l'image du jeu (horloge : clock_00, boussole : compass_00) ; un nom faux montre un carré
+# violet. Ailleurs (panneau, nom d'objet, hologramme), elles ne sont pas remplacées. Un jeu d'avant la 1.21.9 et un joueur
+# Bedrock lisent le texte sans l'icône. false : personne n'en voit.
+icones-dans-les-textes: true
+
 retrait:
   # Nombre de derniers messages du chat que le bouton [X] peut encore retirer.
   memoire-messages: 300

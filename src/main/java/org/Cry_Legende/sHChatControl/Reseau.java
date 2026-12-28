@@ -11,7 +11,9 @@ import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -31,6 +33,12 @@ final class Reseau {
                          MethodHandle versAdventure, MethodHandle versJeu, MethodHandle texteVisible, MethodHandle paquetSysteme,
                          Class<?> enveloppe, MethodHandle style, MethodHandle clic, MethodHandle suite) {
     }
+
+    /** Un paquet qui porte un texte à l'écran (barre d'action, titre, sous-titre) : la lecture de son texte et sa fabrication. */
+    private record Ecran(MethodHandle texte, MethodHandle neuf) {
+    }
+
+    private static volatile Map<Class<?>, Ecran> ecrans = Map.of();
 
     private static volatile Acces acces;
     private static volatile boolean echec;
@@ -77,6 +85,7 @@ final class Reseau {
                             .asType(MethodType.methodType(Object.class, Object.class)),
                     l.unreflect(composant.getMethod("getSiblings")).asType(MethodType.methodType(List.class, Object.class)));
             preparerCommande(l, cl, log);
+            preparerEcrans(l, cl, composant, log);
             return true;
         } catch (Throwable t) {
             echec = true;
@@ -101,6 +110,53 @@ final class Reseau {
             paquetCommande = c;
         } catch (ReflectiveOperationException | RuntimeException e) {
             log.warning("Commandes répétées : paquet du jeu introuvable (" + e + "), aucune n'est ignorée");
+        }
+    }
+
+    private static void preparerEcrans(MethodHandles.Lookup l, ClassLoader cl, Class<?> composant, Logger log) {
+        Map<Class<?>, Ecran> m = new HashMap<>();
+        for (String nom : List.of("ClientboundSetActionBarTextPacket", "ClientboundSetTitleTextPacket", "ClientboundSetSubtitleTextPacket")) {
+            try {
+                Class<?> c = Class.forName("net.minecraft.network.protocol.game." + nom, false, cl);
+                m.put(c, new Ecran(l.unreflect(c.getMethod("text")).asType(MethodType.methodType(Object.class, Object.class)),
+                        l.unreflectConstructor(c.getConstructor(composant)).asType(MethodType.methodType(Object.class, Object.class))));
+            } catch (ReflectiveOperationException | RuntimeException e) {
+                log.warning("Icônes dans les textes : paquet " + nom + " introuvable (" + e + "), elles y restent écrites en toutes lettres");
+            }
+        }
+        ecrans = Map.copyOf(m);
+    }
+
+    /**
+     * Le texte de ce paquet (chat, barre d'action, titre, sous-titre) avec ses icônes ({@link Icones}), sans elles si ce joueur ne les voit
+     * pas ; le même paquet dans tous les autres cas.
+     */
+    static Object iconer(Object paquet, boolean voit) {
+        Acces a = acces;
+        if (a == null) {
+            return paquet;
+        }
+        Ecran ecran = ecrans.get(paquet.getClass());
+        boolean chat = ecran == null && paquet.getClass() == a.systeme;
+        if (ecran == null && !chat) {
+            return paquet;
+        }
+        try {
+            Object contenu = chat ? a.contenuSysteme.invokeExact(paquet) : ecran.texte.invokeExact(paquet);
+            // un texte du jeu coûte une conversion : seulement s'il porte une icône
+            if (contenu == null || (a.enveloppe == null || contenu.getClass() != a.enveloppe)
+                    && !((String) a.texteVisible.invokeExact(contenu)).contains(Icones.DEBUT)) {
+                return paquet;
+            }
+            Component avant = (Component) a.versAdventure.invokeExact(contenu);
+            Component apres = Icones.rendre(avant, voit);
+            if (apres == avant) {
+                return paquet;
+            }
+            Object neuf = a.versJeu.invokeExact(apres);
+            return chat ? a.paquetSysteme.invokeExact(neuf, (boolean) a.surcouche.invokeExact(paquet)) : ecran.neuf.invokeExact(neuf);
+        } catch (Throwable t) {
+            return paquet;
         }
     }
 

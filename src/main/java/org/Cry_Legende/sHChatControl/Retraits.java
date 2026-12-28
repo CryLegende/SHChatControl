@@ -75,19 +75,21 @@ final class Retraits implements Listener {
         boolean parServeur = plugin.clicsParServeur(p);
         UUID id = p.getUniqueId();
         String nom = p.getName();
-        UnaryOperator<Object> avantDepart = paquet -> Reseau.citer(paquet, plugin.citees(), parServeur, plugin.commandesVues(id));
+        boolean icones = plugin.voitIcones(p);
+        UnaryOperator<Object> autres = paquet -> Reseau.iconer(paquet, icones && plugin.reglages().icones);
+        UnaryOperator<Object> avantDepart = paquet -> autres.apply(Reseau.citer(paquet, plugin.citees(), parServeur, plugin.commandesVues(id)));
         // sur le fil de la connexion : quand beaucoup de joueurs arrivent d'un coup, l'encodeur peut ne pas être encore remis après la
         // configuration ; ce que le serveur a déjà demandé sur ce fil y passe avant
-        c.eventLoop().execute(() -> poserHistorique(nom, c, avantDepart, true));
+        c.eventLoop().execute(() -> poserHistorique(nom, c, avantDepart, autres, true));
     }
 
-    private void poserHistorique(String nom, Channel c, UnaryOperator<Object> avantDepart, boolean reessayer) {
+    private void poserHistorique(String nom, Channel c, UnaryOperator<Object> avantDepart, UnaryOperator<Object> autres, boolean reessayer) {
         // connexion fermée : le joueur est reparti, rien à garder
-        if (!plugin.isEnabled() || !c.isActive() || Historique.poser(c, plugin.reglages().historiqueParJoueur, avantDepart)) {
+        if (!plugin.isEnabled() || !c.isActive() || Historique.poser(c, plugin.reglages().historiqueParJoueur, avantDepart, autres)) {
             return;
         }
         if (reessayer) {
-            c.eventLoop().schedule(() -> poserHistorique(nom, c, avantDepart, false), 1, TimeUnit.SECONDS);
+            c.eventLoop().schedule(() -> poserHistorique(nom, c, avantDepart, autres, false), 1, TimeUnit.SECONDS);
         } else {
             plugin.getLogger().warning("Connexion de " + nom + " sans encodeur : son chat ne garde pas d'historique (couches : "
                     + String.join(", ", c.pipeline().names()) + ").");

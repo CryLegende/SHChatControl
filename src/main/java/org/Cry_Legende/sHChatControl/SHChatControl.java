@@ -380,6 +380,12 @@ public final class SHChatControl extends JavaPlugin {
         return protocole <= 0 || protocole >= 771;
     }
 
+    /** Vrai pour un jeu qui sait dessiner une icône dans un texte : Java 1.21.9 et plus. Un joueur Bedrock n'en verrait que du bruit. */
+    boolean voitIcones(Player p) {
+        int protocole = ViaSupport.protocol(p);
+        return p.getUniqueId().getMostSignificantBits() != 0 && (protocole <= 0 || protocole >= 773);
+    }
+
     /** Un fichier du serveur, complété des options nouvelles du jar hors de ses sections aux clés libres. */
     private YamlConfiguration lire(String nom) {
         try {

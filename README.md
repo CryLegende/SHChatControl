@@ -32,6 +32,8 @@ Tout ce que les joueurs lisent et écrivent dans le chat :
   survol, et au clic un aperçu de l'objet ou du contenu d'une boîte de shulker ou d'un sac), et chaque mot-clé maison
   (`[warps]`, `[money]`…) devient un texte rempli pour celui qui l'a tapé, avec son survol et son clic ; une
   `[/commande]` tapée devient cliquable (le clic l'écrit dans la barre de chat du lecteur) ; la touche Tab du chat
+
+**Icônes dans les textes** (`icones-dans-les-textes`) : `{icone:item/clock_00}`, `{icone:block/oak_log}` ou `{icone:gui/hud/heart/full}`, écrit dans le texte de n'importe quel plugin (barre d'action, chat, titre), devient l'image du jeu juste avant le départ du paquet, sans pack de ressources. Le nom est celui de l'image dans le jeu. Un client d'avant la 1.21.9 et un joueur Bedrock lisent le texte sans elle ; ce qu'un joueur tape dans le chat n'en fait jamais une.
   propose à chaque joueur les mots-clés qu'il a le droit d'utiliser, avec les pseudos, dans le chat comme après `/mp` et
   `/r` ;
 - **les couleurs** : les codes `&` tapés par un joueur restent du texte, sauf pour qui a `shchatcontrol.couleurs` ;

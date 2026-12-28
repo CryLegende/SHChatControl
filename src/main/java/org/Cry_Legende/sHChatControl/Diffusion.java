@@ -49,6 +49,12 @@ final class Diffusion implements Listener {
         this.fil = fil;
     }
 
+    /** Une icône ({@link Icones}) s'écrit dans les textes du serveur : tapée par un joueur, elle reste du texte. */
+    @EventHandler(priority = EventPriority.LOWEST)
+    public void icones(AsyncChatEvent e) {
+        e.message(Icones.taper(e.message()));
+    }
+
     /**
      * Conversation privée : le message part en privé et l'évènement est annulé, avant les écoutes MONITOR. Seulement ce que le joueur a
      * écrit : une phrase qu'un plugin lui fait dire (« Bienvenue ! » de /bienvenue) est pour tout le monde.

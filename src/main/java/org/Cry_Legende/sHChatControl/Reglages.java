@@ -129,6 +129,7 @@ final class Reglages {
 
     final int memoireMessages;
     final int historiqueParJoueur;
+    final boolean icones;
     final int joueursParTick;
     final int lignesVides;
     final String journalRetraits;
@@ -198,6 +199,7 @@ final class Reglages {
         verifierMuet = config.getBoolean("messages-prives.verifier-muet", true);
 
         memoireMessages = Math.max(10, config.getInt("retrait.memoire-messages", 300));
+        icones = config.getBoolean("icones-dans-les-textes", true);
         historiqueParJoueur = Math.max(10, Math.min(500, config.getInt("retrait.historique-par-joueur", 100)));
         joueursParTick = Math.max(1, config.getInt("retrait.joueurs-par-tick", 10));
         lignesVides = Math.max(0, config.getInt("retrait.lignes-vides", 100));

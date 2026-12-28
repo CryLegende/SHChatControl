@@ -26,18 +26,21 @@ final class Historique extends ChannelOutboundHandlerAdapter {
     private final long[] instants;
     /** Passage d'une ligne avant son départ (commandes citées rendues cliquables). */
     private final UnaryOperator<Object> avantDepart;
+    /** Passage des autres paquets (icônes de la barre d'action et des titres). */
+    private final UnaryOperator<Object> autres;
     private int fin;
     private int taille;
     private ChannelHandlerContext contexte;
 
-    private Historique(int capacite, UnaryOperator<Object> avantDepart) {
+    private Historique(int capacite, UnaryOperator<Object> avantDepart, UnaryOperator<Object> autres) {
         this.avantDepart = avantDepart;
+        this.autres = autres;
         this.paquets = new Object[capacite];
         this.instants = new long[capacite];
     }
 
     /** Pose l'historique sur la connexion (sans effet s'il y est déjà). Faux si la connexion n'a pas d'encodeur. */
-    static boolean poser(Channel canal, int capacite, UnaryOperator<Object> avantDepart) {
+    static boolean poser(Channel canal, int capacite, UnaryOperator<Object> avantDepart, UnaryOperator<Object> autres) {
         ChannelPipeline p = canal.pipeline();
         if (p.get(NOM) != null) {
             return true;
@@ -46,7 +49,7 @@ final class Historique extends ChannelOutboundHandlerAdapter {
             return false;
         }
         try {
-            p.addAfter(ENCODEUR, NOM, new Historique(capacite, avantDepart));
+            p.addAfter(ENCODEUR, NOM, new Historique(capacite, avantDepart, autres));
             return true;
         } catch (IllegalArgumentException | java.util.NoSuchElementException e) {
             return p.get(NOM) != null;
@@ -82,6 +85,8 @@ final class Historique extends ChannelOutboundHandlerAdapter {
             if (taille < paquets.length) {
                 taille++;
             }
+        } else {
+            msg = autres.apply(msg);
         }
         ctx.write(msg, promise);
     }
