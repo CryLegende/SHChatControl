@@ -10,15 +10,21 @@ import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 
+import java.util.List;
 import java.util.Map;
 
 /**
  * Arrivées, départs et morts. Les messages du jeu sont coupés ; une arrivée est annoncée dans le chat (sauf pour un
- * joueur caché), un joueur tué par un autre est annoncé dans la barre d'action de tous.
+ * joueur caché), et plusieurs joueurs qui arrivent ensemble tiennent en une ligne ; un joueur tué par un autre est annoncé dans la barre d'action de tous.
  */
 final class Arrivees implements Listener {
 
+    /** Ticks entre deux regards sur ceux qui arrivent ensemble. */
+    private static final long REGARD = 10L;
+
     private final SHChatControl plugin;
+    private final Ensemble<Player> ensemble = new Ensemble<>();
+    private boolean regarde;
 
     Arrivees(SHChatControl plugin) {
         this.plugin = plugin;
@@ -42,8 +48,36 @@ final class Arrivees implements Listener {
         if (!p.isOnline() || Vanish.cache(p)) {
             return;
         }
-        String cle = p.hasPermission(plugin.reglages().arriveePermissionStaff) ? "arrivee.staff" : "arrivee.joueur";
-        Component ligne = plugin.textes().composant(cle, Map.of("joueur", p.getName()), Map.of());
+        int fenetre = plugin.reglages().arriveesEnsembleTicks;
+        if (fenetre <= 0 || ensemble.seul(p, Bukkit.getCurrentTick(), fenetre)) {
+            ecrire(p);
+        } else if (!regarde) {
+            regarde = true;
+            Bukkit.getScheduler().runTaskLater(plugin, this::regarder, REGARD);
+        }
+    }
+
+    /** Plus personne n'arrive : quelques joueurs s'annoncent un par un, une foule en une seule ligne. */
+    private void regarder() {
+        List<Player> finis = ensemble.finis(Bukkit.getCurrentTick(), plugin.reglages().arriveesEnsembleTicks).stream()
+            .filter(p -> p.isOnline() && !Vanish.cache(p)).toList();
+        if (finis.size() < plugin.reglages().arriveesEnsembleDes) {
+            finis.forEach(this::ecrire);
+        } else {
+            ecrire("arrivee.ensemble", Map.of("nombre", String.valueOf(finis.size())));
+        }
+        regarde = !ensemble.vide();
+        if (regarde) {
+            Bukkit.getScheduler().runTaskLater(plugin, this::regarder, REGARD);
+        }
+    }
+
+    private void ecrire(Player p) {
+        ecrire(p.hasPermission(plugin.reglages().arriveePermissionStaff) ? "arrivee.staff" : "arrivee.joueur", Map.of("joueur", p.getName()));
+    }
+
+    private void ecrire(String cle, Map<String, String> valeurs) {
+        Component ligne = plugin.textes().composant(cle, valeurs, Map.of());
         if (ligne == null) {
             return;
         }

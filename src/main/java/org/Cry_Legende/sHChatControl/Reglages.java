@@ -144,6 +144,8 @@ final class Reglages {
     final boolean couperDepartJeu;
     final boolean couperMortJeu;
     final int arriveeDelaiTicks;
+    final int arriveesEnsembleTicks;
+    final int arriveesEnsembleDes;
     final String arriveePermissionStaff;
     final boolean tuePvpBarre;
 
@@ -215,6 +217,8 @@ final class Reglages {
         couperDepartJeu = config.getBoolean("departs.couper-message-du-jeu", true);
         couperMortJeu = config.getBoolean("morts.couper-message-du-jeu", true);
         arriveeDelaiTicks = Math.max(0, config.getInt("arrivees.delai-ticks", 1));
+        arriveesEnsembleTicks = config.getInt("arrivees.ensemble-ticks", 30);
+        arriveesEnsembleDes = Math.max(2, config.getInt("arrivees.ensemble-des", 4));
         arriveePermissionStaff = config.getString("arrivees.permission-staff", "shchatcontrol.staff");
         tuePvpBarre = config.getBoolean("morts.tue-par-joueur-barre-action", true);
 

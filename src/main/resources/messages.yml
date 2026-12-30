@@ -83,10 +83,11 @@ espion:
   actif: "&7&l« &a&lSH &8&l» &7Espion &aallumé&7."
   coupe: "&7&l« &e&lSH &8&l» &7Espion &ecoupé&7, tapez &e/spy &7pour le rallumer."
 
-# Annonce d'une arrivée. {joueur}
+# Annonce d'une arrivée. {joueur} ; ensemble : après la première, une seule ligne pour ceux qui arrivent avec elle, {nombre}
 arrivee:
   joueur: "&f&l[&r&a+&f&l]&r &a{joueur}"
   staff: "&f&l[&r&a+&f&l]&r &a{joueur} &7(&2Staff&7)"
+  ensemble: "&f&l[&r&a+&f&l]&r &a{nombre} autres joueurs"
 
 # Barre d'action de tous quand un joueur est tué par un autre. {victime} {tueur}
 mort:

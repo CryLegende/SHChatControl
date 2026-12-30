@@ -177,6 +177,11 @@ arrivees:
   couper-message-du-jeu: true
   # Ticks d'attente avant l'annonce : le joueur voit la sienne et un vanish est déjà posé.
   delai-ticks: 1
+  # Plusieurs joueurs qui arrivent ensemble (retour d'un redémarrage, lobby qui reçoit tout un serveur) : le premier s'annonce,
+  # les suivants attendent que plus personne n'arrive pendant ce nombre de ticks. 0 : chacun s'annonce tout de suite.
+  ensemble-ticks: 30
+  # À partir de ce nombre de joueurs retenus : une seule ligne pour tous (texte arrivee.ensemble). Moins : une ligne chacun.
+  ensemble-des: 4
   # Permission qui donne le texte arrivee.staff.
   permission-staff: shchatcontrol.staff
 
