@@ -56,7 +56,19 @@ mp:
   # Le destinataire est AFK. {joueur}
   afk: "&7&l« &6&lSH &8&l» &6{joueur} &7est AFK et ne verra peut-être pas votre message."
   # Conversation privée (/mp <joueur> sans message). {joueur}
-  conversation-debut: "&7&l« &a&lSH &8&l» &7Ce que vous écrivez dans le chat part maintenant en privé à &a{joueur}&7. Tapez &a/mp {joueur} &7pour revenir au chat public."
+  conversation-debut:
+    texte: "&7&l« &a&lSH &8&l» &7Ce que vous écrivez dans le chat part maintenant en privé à &a{joueur}&7. Cliquez ici pour revenir au chat public."
+    survol:
+      - "&7Revenir au chat public"
+    executer: "/mp off"
+  # Ajouté au bout de chaque message envoyé pendant une conversation privée. Vide : rien. {destinataire}
+  conversation-sortie:
+    texte: " &8[&aChat public&8]"
+    survol:
+      - "&7Votre chat part en privé à &e{destinataire}"
+      - ""
+      - "&8&o(( &a&oCliquez pour revenir au chat public &8&o))"
+    executer: "/mp off"
   conversation-fin: "&7&l« &e&lSH &8&l» &7Vous ne parlez plus en privé à &e{joueur}&7, le chat redevient public."
   conversation-hors-ligne: "&7&l« &6&lSH &8&l» &6{joueur} &7n'est plus en ligne, le chat redevient public."
   conversation-inactive: "&7&l« &e&lSH &8&l» &7Votre conversation privée avec &e{joueur} &7est fermée faute de message, le chat redevient public."

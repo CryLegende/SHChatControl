@@ -134,7 +134,7 @@ final class Prives implements Listener {
             return true;
         }
         c.derniere = System.currentTimeMillis();
-        envoyer(auteur, cible, PlainTextComponentSerializer.plainText().serialize(e.message()));
+        envoyer(auteur, cible, PlainTextComponentSerializer.plainText().serialize(e.message()), true);
         return true;
     }
 
@@ -193,16 +193,21 @@ final class Prives implements Listener {
 
     /** Envoie un message privé, sur le fil des messages privés. */
     void envoyer(CommandSender emetteur, Player destinataire, String texte) {
+        envoyer(emetteur, destinataire, texte, false);
+    }
+
+    /** « conversation » : écrit dans le chat pendant une conversation ; sa ligne porte de quoi revenir au chat public. */
+    private void envoyer(CommandSender emetteur, Player destinataire, String texte, boolean conversation) {
         fil.execute(() -> {
             try {
-                transmettre(emetteur, destinataire, texte);
+                transmettre(emetteur, destinataire, texte, conversation);
             } catch (Throwable t) {
                 plugin.getLogger().log(Level.WARNING, "Message privé de " + emetteur.getName() + " non envoyé", t);
             }
         });
     }
 
-    private void transmettre(CommandSender emetteur, Player destinataire, String texte) {
+    private void transmettre(CommandSender emetteur, Player destinataire, String texte, boolean conversation) {
         Reglages r = plugin.reglages();
         Textes t = plugin.textes();
         if (emetteur instanceof Player p) {
@@ -241,7 +246,8 @@ final class Prives implements Listener {
         Component envoye = t.composant("mp.envoye", valeurs, inserts);
         Component recu = t.composant("mp.recu", valeurs, inserts);
         if (envoye != null) {
-            emetteur.sendMessage(envoye);
+            Component sortie = conversation ? t.composant("mp.conversation-sortie", valeurs, Map.of()) : null;
+            emetteur.sendMessage(sortie == null ? envoye : Component.textOfChildren(envoye, sortie));
         }
         if (recu != null) {
             destinataire.sendMessage(recu);
