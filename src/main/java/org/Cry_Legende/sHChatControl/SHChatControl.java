@@ -40,7 +40,7 @@ public final class SHChatControl extends JavaPlugin {
         FICHIERS.put("chat.yml", new String[]{"fiches", "parties"});
         FICHIERS.put("regles.yml", new String[]{"regles"});
         FICHIERS.put("mots-cles.yml", new String[]{"mots-cles"});
-        FICHIERS.put("tab.yml", new String[]{"groupes"});
+        FICHIERS.put("tab.yml", new String[]{"groupes", "joueurs-recents"});
     }
 
     /**
@@ -69,6 +69,7 @@ public final class SHChatControl extends JavaPlugin {
     private Completions completions;
     private CommandesVisibles commandesVisibles;
     private CommandesRatees commandesRatees;
+    private Pseudos pseudos;
     private volatile Citees citees;
     private Nettoyage nettoyage;
     private Absences absences;
@@ -122,6 +123,10 @@ public final class SHChatControl extends JavaPlugin {
         commandesVisibles = new CommandesVisibles(this);
         pm.registerEvents(commandesVisibles, this);
         reglages.tab.declarer(pm);
+        pseudos = new Pseudos(this);
+        pseudos.demarrer();
+        pm.registerEvents(pseudos, this);
+        filRythme.scheduleWithFixedDelay(pseudos::garder, 5, 5, TimeUnit.MINUTES);
         pm.registerEvents(new Diffusion(this, filChat), this);
         pm.registerEvents(mentions, this);
         pm.registerEvents(prives, this);
@@ -169,6 +174,9 @@ public final class SHChatControl extends JavaPlugin {
         if (prives != null) {
             prives.arreter();
         }
+        if (pseudos != null) {
+            pseudos.arreter();
+        }
         if (retirerPapi != null) {
             retirerPapi.run();
         }
@@ -212,6 +220,10 @@ public final class SHChatControl extends JavaPlugin {
         completions.toutActualiser();
         commandesVisibles.toutRenvoyer();
         textes.envoyer(s, "admin.reload");
+        Set<String> inconnues = pseudos.inconnues();
+        if (!inconnues.isEmpty()) {
+            textes.envoyer(s, "admin.reload-inconnues", "commandes", String.join(", ", inconnues));
+        }
     }
 
     /**

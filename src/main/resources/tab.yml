@@ -19,6 +19,18 @@
 # Le groupe change tout seul quand les permissions du joueur changent (grade, monde) ; /shchatcontrol reload renvoie la
 # liste à tous. /shchatcontrol tab <joueur> dit quel groupe reçoit un joueur. La commande
 # /shchatcontrol n'est jamais proposée à qui ne peut en utiliser aucune sous-commande.
+#
+# joueurs-recents : Tab propose aussi des joueurs qui ne sont pas en ligne, sur les commandes qui savent quoi faire d'un
+# joueur absent. Les joueurs en ligne viennent d'abord, puis les absents, du dernier venu au plus ancien. Dès les premières
+# lettres, la recherche se fait dans toute la période. Cette partie marche même quand « actif » vaut false.
+# Un bloc par public, avec ses propres limites :
+#     jours:           les joueurs venus depuis ce nombre de jours ; 0 : tous ceux qui sont déjà venus.
+#     maximum:         nombre d'absents proposés d'un coup (1000 au plus).
+#     permission:      la liste ne sert qu'à ceux qui l'ont ; sans cette ligne, à tous. Utile quand une commande de joueur a
+#                      des sous-commandes de l'équipe.
+#     commandes:       une ligne par commande, qui finit par <joueur> à l'endroit du pseudo. Ses alias sont compris.
+#                      « /is invite|add <joueur> » vaut pour les deux mots, « /eco * <joueur> » pour n'importe quel mot.
+# Une ligne dont la commande n'existe pas sur ce serveur est sans effet ; /shchatcontrol reload la signale.
 # ======================================================================== #
 
 actif: false
@@ -36,3 +48,16 @@ groupes:
     herite: default
     commandes:
       - /back
+
+joueurs-recents:
+  joueurs:
+    jours: 92
+    maximum: 500
+    commandes:
+      - /pay <joueur>
+  equipe:
+    permission: shchatcontrol.admin.tab
+    jours: 0
+    maximum: 1000
+    commandes:
+      - /whitelist add|remove <joueur>

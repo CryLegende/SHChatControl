@@ -54,6 +54,10 @@ Tout ce que les joueurs lisent et écrivent dans le chat :
   seulement quand son groupe change (permissions, monde) ou après un reload. Une commande absente de la liste reste
   utilisable si le joueur y a droit ; `shchatcontrol.bypass.tab` voit tout. La commande `/shchatcontrol` n'est proposée
   qu'à qui peut en utiliser une sous-commande ;
+- **les joueurs absents proposés avec Tab**, section `joueurs-recents` de `tab.yml` : sur les commandes qui savent quoi faire d'un
+  joueur absent, Tab montre les joueurs en ligne, puis les derniers venus. Plusieurs listes de commandes, chacune avec sa période,
+  son nombre de pseudos et, si besoin, la permission qu'il faut avoir. Les alias d'une commande comptent comme elle. Un joueur
+  invisible n'est jamais trahi. La liste est gardée dans `data/joueurs-vus.txt` ;
 - **les commandes citées par le serveur** : « +50 SHCoins (/money) » ou « ouvrez /settings », écrit par n'importe quel plugin,
   se clique (`commandes-citees` de `config.yml`). Une commande sans risque, de la liste `lancer`, part dès le clic ; une autre,
   que le joueur voit avec Tab, s'écrit dans sa barre de chat. Depuis la 1.21.6 le jeu demande une confirmation avant une
@@ -175,7 +179,7 @@ plugins/SHChatControl/
 ├── <a href="src/main/resources/chat.yml">chat.yml</a>       la ligne de chat, partie par partie, et les fiches de survol
 ├── <a href="src/main/resources/mots-cles.yml">mots-cles.yml</a>  les mots-clés du chat et des messages privés ([item]…)
 ├── <a href="src/main/resources/regles.yml">regles.yml</a>     les commandes refusées, par monde et par permission
-├── <a href="src/main/resources/tab.yml">tab.yml</a>        les commandes que chaque groupe de joueurs voit avec Tab
+├── <a href="src/main/resources/tab.yml">tab.yml</a>        les commandes que chaque groupe voit avec Tab, et les joueurs absents proposés
 └── <a href="src/main/resources/messages.yml">messages.yml</a>   tous les textes
 </pre>
 

@@ -191,5 +191,7 @@ admin:
   # {joueur}
   tab-tout: "&7&l« &e&lSH &8&l» &e{joueur} &7voit toutes les commandes avec Tab."
   reload: "&7&l« &a&lSH &8&l» &7Fichiers de SHChatControl rechargés."
+  # {commandes}
+  reload-inconnues: "&7&l« &6&lSH &8&l» &7Dans joueurs-recents de tab.yml, aucune commande de ce serveur ne s'appelle &6{commandes}&7."
   # {fichier} {erreur}
   reload-erreur: "&7&l« &c&lSH &8&l» &7Rien n'a changé, &c{fichier} &7est invalide &8({erreur})&7."

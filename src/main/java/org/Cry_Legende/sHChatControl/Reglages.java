@@ -160,6 +160,7 @@ final class Reglages {
     final Repetitions.Reglage repetitions;
 
     final Tab tab;
+    final java.util.List<Pseudos.Liste> pseudos;
 
     /** Section commandes-citees : les commandes lancées dès le clic ; null si c'est coupé. */
     final List<String> citees;
@@ -369,6 +370,7 @@ final class Reglages {
         }
         this.regles = List.copyOf(rs);
         this.tab = Tab.lire(tab);
+        this.pseudos = Pseudos.lire(tab);
         this.citees = config.getBoolean("commandes-citees.actif", true) ? vide(liste(config, "commandes-citees.lancer")) : null;
     }
 
