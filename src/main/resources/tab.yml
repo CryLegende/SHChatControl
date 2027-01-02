@@ -29,7 +29,7 @@
 #     permission:      la liste ne sert qu'à ceux qui l'ont ; sans cette ligne, à tous. Utile quand une commande de joueur a
 #                      des sous-commandes de l'équipe.
 #     commandes:       une ligne par commande, qui finit par <joueur> à l'endroit du pseudo. Ses alias sont compris.
-#                      « /is invite|add <joueur> » vaut pour les deux mots, « /eco * <joueur> » pour n'importe quel mot.
+#                      « /is show|info <joueur> » vaut pour les deux mots, « /eco * <joueur> » pour n'importe quel mot.
 # Une ligne dont la commande n'existe pas sur ce serveur est sans effet ; /shchatcontrol reload la signale.
 # ======================================================================== #
 
